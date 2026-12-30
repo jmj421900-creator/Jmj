@@ -445,6 +445,7 @@ input:focus, select:focus, textarea:focus {
   <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
   <symbol id="glyph-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="glyph-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
   <symbol id="glyph-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
   <symbol id="glyph-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
   <symbol id="glyph-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
@@ -456,13 +457,18 @@ input:focus, select:focus, textarea:focus {
     <div class="brand">
       <div>
         <h1 class="brand-title">전기안전관리 점검일지</h1>
-        <div class="brand-sub">주식회사 전기안전관리컨설팅 · 063-843-7777</div>
+        <div class="brand-sub" id="brandSub">주식회사 전기안전관리컨설팅 · 063-843-7777</div>
       </div>
     </div>
-    <button class="icon-btn primary" type="button" id="topAddBtn">
-      <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
-      <span>새 점검</span>
-    </button>
+    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+      <button class="icon-btn" type="button" id="topSettingsBtn" aria-label="회사·점검자 설정" style="padding:0 10px;">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-settings"></use></svg>
+      </button>
+      <button class="icon-btn primary" type="button" id="topAddBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        <span>새 점검</span>
+      </button>
+    </div>
   </header>
 
   <!-- TAB: HOME -->
@@ -775,12 +781,51 @@ input:focus, select:focus, textarea:focus {
       <div class="legal-box">
         ＊전기사업법 제73조, 동 시행규칙 제44조 2항에 의한 직무를 수행하고 기록하였습니다.<br>
         ＊전기설비의 유지관리가 전기사업법 제67조, 동 시행령 제43조에 의한 전기설비기술기준에 적합한지 점검하였습니다.<br>
-        <strong>주식회사 전기안전관리컨설팅</strong> · ☏ 063) 843-7777 · FAX 063) 451-9052
+        <span id="legalCompanyFooter"><strong>주식회사 전기안전관리컨설팅</strong> · ☏ 063-843-7777 · FAX 063-451-9052</span>
       </div>
     </div>
     <div class="sheet-foot">
       <button class="btn subtle" type="button" data-close="inspectSheet" style="flex:1;">취소</button>
       <button class="btn key" type="button" id="saveInspBtn" style="flex:2;">점검 완료 · 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Company / Inspector Settings Sheet -->
+<div class="overlay" id="settingsSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="settingsTitle">회사 · 점검자 정보 설정</h2>
+      <button class="icon-btn" type="button" data-close="settingsSheet" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div style="font-size:12px; color:var(--quiet); margin-bottom:12px; line-height:1.45;">
+        여기서 바꾼 정보는 내 핸드폰에만 저장되며, <b>앱 상단 · 점검표 하단 · A4 인쇄물 · 카톡·문자 요약</b>에 한 번에 적용됩니다.
+      </div>
+      <div class="field">
+        <label class="field-label" for="setCompanyName">회사명</label>
+        <input class="input" type="text" id="setCompanyName" placeholder="주식회사 전기안전관리컨설팅">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="setCompanyPhone">전화번호</label>
+          <input class="input" type="tel" id="setCompanyPhone" placeholder="063-843-7777">
+        </div>
+        <div class="field">
+          <label class="field-label" for="setCompanyFax">팩스번호</label>
+          <input class="input" type="tel" id="setCompanyFax" placeholder="063-451-9052">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="setDefaultWorker">기본 점검자 이름</label>
+        <input class="input" type="text" id="setDefaultWorker" placeholder="조무중">
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn subtle" type="button" id="resetSettingsBtn">기본값</button>
+      <button class="btn key" type="button" id="saveSettingsBtn" style="flex:2;">저장하기</button>
     </div>
   </div>
 </div>
@@ -1661,9 +1706,10 @@ input:focus, select:focus, textarea:focus {
     const site = siteById(opts.siteId) || sites[0];
     document.getElementById('inspSchedId').value = opts.schedId || '';
     populateSiteSelect('inspSite', site.id);
+    const cs = getCompanySettings();
     document.getElementById('inspDate').value = opts.date || todayStr();
     document.getElementById('inspType').value = opts.type || '일상점검';
-    document.getElementById('inspWorker').value = localStorage.getItem('last_worker') || '조무중';
+    document.getElementById('inspWorker').value = cs.worker || localStorage.getItem('last_worker') || '조무중';
     document.getElementById('inspNote').value = buildAutoNote(site.formType === 'solar' ? 'solar' : 'general');
     ['gPowerFactor', 'gMaxPower', 'sNowKw', 'sDayKwh', 'sTotalMwh', 'sOutV', 'sOutA'].forEach(id => {
       document.getElementById(id).value = '';
@@ -1791,8 +1837,9 @@ input:focus, select:focus, textarea:focus {
       if (parts.length) lines.push(`계측: ${parts.join(' / ')}`);
     }
     if (l.note) lines.push(`소견: ${l.note}`);
-    lines.push(`점검자: ${l.worker || '조무중'}${l.confirmer ? ' / 확인자: ' + l.confirmer : ''}`);
-    lines.push(`주식회사 전기안전관리컨설팅 ☏ 063-843-7777`);
+    const csSum = getCompanySettings();
+    lines.push(`점검자: ${l.worker || csSum.worker || '조무중'}${l.confirmer ? ' / 확인자: ' + l.confirmer : ''}`);
+    lines.push(`${csSum.name}${csSum.phone ? ' ☏ ' + csSum.phone : ''}`);
     return lines.join('\n');
   }
 
@@ -2230,9 +2277,11 @@ input:focus, select:focus, textarea:focus {
     y += legalH + 20;
 
     // Company Footer (Excel 18pt Bold / 14pt Bold)
-    textIn('B', 'Q', y, 36, '주식회사 전기안전관리컨설팅', { size: 28, weight: '700' });
+    const csFoot = getCompanySettings();
+    const contactLine = [csFoot.phone ? `☏ ${csFoot.phone}` : '', csFoot.fax ? `FAX : ${csFoot.fax}` : ''].filter(Boolean).join('   ');
+    textIn('B', 'Q', y, 36, csFoot.name, { size: 28, weight: '700' });
     y += 38;
-    textIn('B', 'Q', y, 26, '☏ 063) 843-7777   FAX : 063) 451-9052', { size: 20, weight: '700', color: '#000000' });
+    textIn('B', 'Q', y, 26, contactLine, { size: 20, weight: '700', color: '#000000' });
 
     return c.toDataURL('image/png');
   }
@@ -2427,9 +2476,71 @@ input:focus, select:focus, textarea:focus {
     openSheet('schedSheet');
   }
 
+  const DEFAULT_COMPANY = {
+    name: '주식회사 전기안전관리컨설팅',
+    phone: '063-843-7777',
+    fax: '063-451-9052',
+    worker: '조무중'
+  };
+  function getCompanySettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('company_settings') || 'null');
+      if (saved && typeof saved === 'object') {
+        return {
+          name: (saved.name || '').trim() || DEFAULT_COMPANY.name,
+          phone: saved.phone != null ? String(saved.phone).trim() : DEFAULT_COMPANY.phone,
+          fax: saved.fax != null ? String(saved.fax).trim() : DEFAULT_COMPANY.fax,
+          worker: (saved.worker || '').trim() || DEFAULT_COMPANY.worker
+        };
+      }
+    } catch {}
+    return { ...DEFAULT_COMPANY };
+  }
+  function applyCompanySettings() {
+    const cs = getCompanySettings();
+    const subEl = document.getElementById('brandSub');
+    if (subEl) subEl.textContent = [cs.name, cs.phone].filter(Boolean).join(' · ');
+    const legEl = document.getElementById('legalCompanyFooter');
+    if (legEl) {
+      const parts = [];
+      if (cs.phone) parts.push(`☏ ${esc(cs.phone)}`);
+      if (cs.fax) parts.push(`FAX ${esc(cs.fax)}`);
+      legEl.innerHTML = `<strong>${esc(cs.name)}</strong>${parts.length ? ' · ' + parts.join(' · ') : ''}`;
+    }
+    const wEl = document.getElementById('inspWorker');
+    if (wEl) wEl.placeholder = cs.worker;
+  }
+
   // Event bindings
   document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
   document.getElementById('topAddBtn').addEventListener('click', () => openInspectSheet());
+  document.getElementById('topSettingsBtn').addEventListener('click', () => {
+    const cs = getCompanySettings();
+    document.getElementById('setCompanyName').value = cs.name;
+    document.getElementById('setCompanyPhone').value = cs.phone;
+    document.getElementById('setCompanyFax').value = cs.fax;
+    document.getElementById('setDefaultWorker').value = cs.worker;
+    openSheet('settingsSheet');
+  });
+  document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+    const next = {
+      name: document.getElementById('setCompanyName').value.trim() || DEFAULT_COMPANY.name,
+      phone: document.getElementById('setCompanyPhone').value.trim(),
+      fax: document.getElementById('setCompanyFax').value.trim(),
+      worker: document.getElementById('setDefaultWorker').value.trim() || DEFAULT_COMPANY.worker
+    };
+    localStorage.setItem('company_settings', JSON.stringify(next));
+    localStorage.setItem('last_worker', next.worker);
+    applyCompanySettings();
+    closeSheet('settingsSheet');
+    toast('회사 · 점검자 정보가 저장됐어요');
+  });
+  document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+    document.getElementById('setCompanyName').value = DEFAULT_COMPANY.name;
+    document.getElementById('setCompanyPhone').value = DEFAULT_COMPANY.phone;
+    document.getElementById('setCompanyFax').value = DEFAULT_COMPANY.fax;
+    document.getElementById('setDefaultWorker').value = DEFAULT_COMPANY.worker;
+  });
   document.getElementById('heroCalBtn').addEventListener('click', () => switchTab('calendar'));
   document.getElementById('addSchedHomeBtn').addEventListener('click', () => openSchedSheet(todayStr()));
   document.getElementById('addSchedCalBtn').addEventListener('click', () => openSchedSheet(state.selectedDate));
@@ -2714,6 +2825,7 @@ input:focus, select:focus, textarea:focus {
   });
 
   seedIfEmpty();
+  applyCompanySettings();
   renderAll();
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
