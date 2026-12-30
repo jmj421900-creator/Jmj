@@ -1,0 +1,2698 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172033">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="점검일지">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>전기안전관리 점검일지</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F1F3F5;
+  --text: #111214;
+  --quiet: #5F6672;
+  --faint: #8C939E;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --ok: #0E8A52;
+  --ok-bg: #E6F5EE;
+  --warn: #B86B00;
+  --warn-bg: #FFF4E0;
+  --bad: #C93131;
+  --bad-bg: #FDECEC;
+  --accent: #1D4ED8;
+  --accent-bg: #E8F0FE;
+  --solar: #B45309;
+  --solar-bg: #FEF3C7;
+  --shadow: 0 12px 32px rgb(0 0 0 / .16);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F4F5F7;
+    --quiet: #B0B6C2;
+    --faint: #7A808D;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --ok: #4ADE80;
+    --ok-bg: rgb(74 222 128 / .14);
+    --warn: #FBBF24;
+    --warn-bg: rgb(251 191 36 / .15);
+    --bad: #F87171;
+    --bad-bg: rgb(248 113 113 / .15);
+    --accent: #93C5FD;
+    --accent-bg: rgb(147 197 253 / .16);
+    --solar: #FCD34D;
+    --solar-bg: rgb(252 211 77 / .16);
+    --shadow: 0 14px 36px rgb(0 0 0 / .52);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--ground); color: var(--text); }
+body {
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 100dvh;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: 15px;
+  color: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+
+button { cursor: pointer; touch-action: manipulation; }
+button:active, .tap:active { transform: scale(.97); }
+button, .tap { transition: transform 120ms ease-out, opacity 120ms ease-out; }
+
+input:focus, select:focus, textarea:focus {
+  box-shadow: 0 0 0 2px var(--key);
+}
+
+.glyph {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+}
+@media (min-width: 760px) {
+  .app { padding: 24px 28px calc(104px + env(safe-area-inset-bottom)); }
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand img { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
+.brand-title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.brand-sub { font-size: 12px; color: var(--quiet); margin-top: 1px; }
+
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.icon-btn.primary { background: var(--key); color: var(--on-key); }
+
+.hero {
+  background: #14181F url(_platform/backdrops/j6.jpg) center / cover;
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 20px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.hero-date { font-size: 13px; color: rgb(255 255 255 / .78); }
+.hero-num { font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; margin-top: 6px; }
+.hero-num span { font-size: 20px; font-weight: 500; color: rgb(255 255 255 / .78); margin-left: 4px; }
+.hero-action {
+  background: #FFFFFF; color: #111214; min-height: 44px; padding: 0 16px;
+  border-radius: 12px; font-size: 14px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+.hero-stat { background: rgb(255 255 255 / .12); border-radius: 12px; padding: 10px 12px; }
+.hero-stat-label { font-size: 12px; color: rgb(255 255 255 / .74); }
+.hero-stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+
+.card { background: var(--card); border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.section-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.section-count { font-size: 13px; color: var(--quiet); font-weight: 500; margin-left: 6px; }
+
+.text-btn {
+  min-height: 44px; padding: 0 10px; font-size: 13px; font-weight: 600;
+  color: var(--quiet); display: inline-flex; align-items: center; gap: 4px; border-radius: 10px;
+}
+.text-btn.accent { color: var(--accent); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 760px) { .grid-2 { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+.list { display: flex; flex-direction: column; gap: 10px; }
+.item-row { background: var(--fill); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.item-name { font-size: 15px; font-weight: 700; color: var(--text); }
+.item-meta { font-size: 13px; color: var(--quiet); margin-top: 3px; display: flex; flex-direction: column; gap: 2px; }
+.item-meta-line { display: flex; align-items: center; gap: 5px; }
+.item-meta-line .glyph { width: 15px; height: 15px; color: var(--faint); }
+.item-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.pills { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600;
+  padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+  background: var(--accent-bg); color: var(--accent);
+}
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+.pill.solar { background: var(--solar-bg); color: var(--solar); }
+.pill.gray { background: var(--card); color: var(--quiet); }
+
+.btn {
+  min-height: 44px; padding: 0 14px; border-radius: 12px;
+  font-size: 14px; font-weight: 600; display: inline-flex;
+  align-items: center; justify-content: center; gap: 6px;
+  background: var(--card); color: var(--text); text-decoration: none;
+}
+.btn.key { background: var(--key); color: var(--on-key); }
+.btn.subtle { background: var(--fill); color: var(--text); }
+.btn.bad { background: var(--bad-bg); color: var(--bad); }
+.btn.accent { background: var(--accent-bg); color: var(--accent); }
+.btn.ok { background: var(--ok-bg); color: var(--ok); }
+.btn.full { width: 100%; }
+.btn.sm { min-height: 40px; padding: 0 12px; font-size: 13px; }
+.btn .glyph { width: 17px; height: 17px; }
+
+.empty { padding: 20px 12px; text-align: center; color: var(--quiet); font-size: 14px; }
+
+.search-wrap {
+  display: flex; align-items: center; gap: 8px; background: var(--fill);
+  border-radius: 12px; padding: 0 12px; min-height: 46px; margin-bottom: 12px;
+}
+.search-wrap .glyph { color: var(--faint); width: 18px; height: 18px; }
+.search-wrap input { width: 100%; min-height: 44px; background: transparent; box-shadow: none !important; }
+
+/* Calendar */
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.cal-month { font-size: 17px; font-weight: 700; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-dow { text-align: center; font-size: 12px; color: var(--quiet); padding: 4px 0 6px; font-weight: 600; }
+.cal-dow.sun { color: var(--bad); }
+.cal-dow.sat { color: var(--accent); }
+.cal-cell {
+  min-height: 54px; border-radius: 12px; padding: 6px 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: transparent; color: var(--text);
+}
+.cal-cell.other { color: var(--faint); opacity: .55; }
+.cal-cell.today { background: var(--fill); }
+.cal-cell.selected { background: var(--key); color: var(--on-key); }
+.cal-day-num { font-size: 14px; font-weight: 600; line-height: 1.2; }
+.cal-dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
+.cal-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--warn); }
+.cal-dot.done { background: var(--ok); }
+.cal-cell.selected .cal-dot { background: var(--on-key); }
+
+/* Bottom Tab Bar */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; background: var(--card);
+  padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  box-shadow: 0 -4px 20px rgb(0 0 0 / .06); z-index: 20;
+}
+@media (prefers-color-scheme: dark) { .tabbar { box-shadow: 0 -4px 20px rgb(0 0 0 / .35); } }
+.tab {
+  min-height: 52px; border-radius: 12px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px;
+  color: var(--quiet); font-size: 11px; font-weight: 600;
+}
+.tab.active { color: var(--text); background: var(--fill); }
+.tab .glyph { width: 21px; height: 21px; }
+
+/* Sheet Modal */
+.overlay {
+  position: fixed; inset: 0; background: rgb(0 0 0 / .5);
+  z-index: 50; display: none; align-items: flex-end; justify-content: center;
+}
+.overlay.open { display: flex; }
+.overlay.top { z-index: 80; }
+@media (min-width: 760px) { .overlay.open { align-items: center; padding: 20px; } }
+.sheet {
+  background: var(--card); width: 100%; max-width: 720px; max-height: 94dvh;
+  border-radius: 24px 24px 0 0; display: flex; flex-direction: column;
+  overflow: hidden; box-shadow: var(--shadow);
+}
+@media (min-width: 760px) { .sheet { border-radius: 24px; max-height: 90dvh; } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 12px; flex-shrink: 0; }
+.sheet-title { margin: 0; font-size: 18px; font-weight: 700; }
+.sheet-body { padding: 4px 18px 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; }
+.sheet-foot {
+  padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+  display: flex; gap: 10px; background: var(--card); flex-shrink: 0;
+}
+
+.field { margin-bottom: 14px; }
+.field-label { display: block; font-size: 13px; font-weight: 600; color: var(--quiet); margin-bottom: 6px; }
+.input, .select, .textarea {
+  width: 100%; min-height: 46px; background: var(--fill);
+  border-radius: 12px; padding: 10px 14px; color: var(--text);
+}
+.textarea { min-height: 88px; resize: vertical; line-height: 1.5; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+/* Form Type Switch */
+.mode-switch {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  background: var(--fill); border-radius: 14px; padding: 4px; margin-bottom: 14px;
+}
+.mode-btn {
+  min-height: 44px; border-radius: 10px; font-size: 14px; font-weight: 700;
+  color: var(--quiet); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.mode-btn.active { background: var(--card); color: var(--text); box-shadow: 0 2px 6px rgb(0 0 0 / .08); }
+
+/* Checkboxes for 계약종별 */
+.check-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chk-chip {
+  min-height: 40px; padding: 0 12px; border-radius: 10px; background: var(--fill);
+  color: var(--quiet); font-size: 13px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.chk-chip.on { background: var(--key); color: var(--on-key); }
+
+/* Checklist group */
+.group-box {
+  background: var(--fill); border-radius: 16px; padding: 12px; margin-bottom: 12px;
+}
+.group-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 10px;
+}
+.group-title { font-size: 14px; font-weight: 700; }
+.group-all-ok {
+  min-height: 32px; padding: 0 10px; border-radius: 999px; background: var(--card);
+  color: var(--ok); font-size: 12px; font-weight: 600;
+}
+.chk-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 0;
+}
+.chk-row-stack {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px 0;
+}
+.chk-label { font-size: 14px; font-weight: 600; color: var(--text); min-width: 0; }
+.chk-desc { font-size: 12px; color: var(--quiet); font-weight: 400; margin-top: 2px; line-height: 1.35; }
+.ox-group { display: flex; gap: 5px; flex-shrink: 0; }
+.ox-btn {
+  min-width: 44px; min-height: 40px; border-radius: 10px;
+  background: var(--card); color: var(--quiet); font-size: 14px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ox-btn.sel-ok { background: var(--ok); color: #FFFFFF; }
+.ox-btn.sel-bad { background: var(--bad); color: #FFFFFF; }
+.ox-btn.sel-na { background: var(--key); color: var(--on-key); }
+
+/* Meter grid */
+.meter-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+}
+.meter-cell {
+  display: flex; align-items: center; gap: 4px; background: var(--card);
+  border-radius: 10px; padding: 0 8px; min-height: 42px;
+}
+.meter-idx { font-size: 12px; color: var(--quiet); font-weight: 700; width: 18px; flex-shrink: 0; }
+.meter-cell input { width: 100%; min-height: 40px; font-size: 13px; background: transparent; box-shadow: none !important; }
+
+/* Signature Box */
+.sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.sig-card {
+  background: var(--fill); border-radius: 14px; padding: 10px;
+  display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center;
+  min-height: 118px; width: 100%;
+}
+.sig-card-label { font-size: 13px; font-weight: 700; color: var(--text); }
+.sig-preview {
+  width: 100%; height: 68px; border-radius: 10px; background: #FFFFFF;
+  display: flex; align-items: center; justify-content: center;
+  color: #8C939E; font-size: 12px; font-weight: 600; overflow: hidden;
+}
+.sig-preview img { width: 100%; height: 100%; object-fit: contain; }
+
+.sig-pad-wrap {
+  background: #FFFFFF; border-radius: 16px; overflow: hidden;
+  border: 1.5px solid var(--fill); touch-action: none;
+}
+#sigCanvas { width: 100%; height: 240px; display: block; touch-action: none; cursor: crosshair; }
+
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.photo-box { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--fill); }
+.photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-del {
+  position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 999px;
+  background: rgb(0 0 0 / .68); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;
+}
+
+.notice-bar {
+  background: var(--fill); color: var(--quiet); border-radius: 12px;
+  padding: 10px 12px; font-size: 12px; margin-bottom: 12px;
+  display: flex; align-items: flex-start; gap: 8px;
+}
+.notice-bar .glyph { width: 16px; height: 16px; margin-top: 1px; color: var(--quiet); }
+
+.legal-box {
+  background: var(--fill); border-radius: 12px; padding: 12px; font-size: 12px;
+  color: var(--quiet); line-height: 1.5; margin-top: 10px;
+}
+
+.confirm-box {
+  background: var(--bad-bg); color: var(--bad); border-radius: 12px; padding: 12px;
+  margin-top: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600;
+}
+
+.detail-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; }
+.detail-label { color: var(--quiet); }
+
+.share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+.chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+.chip {
+  min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--fill);
+  color: var(--quiet); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.chip.active { background: var(--key); color: var(--on-key); }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px); background: var(--key); color: var(--on-key);
+  padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: opacity 160ms ease-out, transform 160ms ease-out;
+  z-index: 100; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img src="_platform/pictures/electric-meter.png" alt="">
+      <div>
+        <h1 class="brand-title">전기안전관리 점검일지</h1>
+        <div class="brand-sub">㈜전기안전관리컨설팅 · 063-451-9050</div>
+      </div>
+    </div>
+    <button class="icon-btn primary" type="button" id="topAddBtn">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+      <span>새 점검</span>
+    </button>
+  </header>
+
+  <!-- TAB: HOME -->
+  <main id="view-home">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-date" id="heroDate">오늘 일정</div>
+          <div class="hero-num" id="heroCount">0<span>건</span></div>
+        </div>
+        <button class="hero-action" type="button" id="heroCalBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>
+          <span>월간일정</span>
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-label">미완료 일정</div>
+          <div class="hero-stat-val" id="statPending">0건</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">이번 달 완료</div>
+          <div class="hero-stat-val" id="statDone">0건</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">관리 수용가</div>
+          <div class="hero-stat-val" id="statSites">0곳</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">금일 일정 <span class="section-count" id="todayCount">0</span></h2>
+          <button class="text-btn accent" type="button" id="addSchedHomeBtn">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+            <span>일정 추가</span>
+          </button>
+        </div>
+        <div class="list" id="todayList"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">미완료 일정 <span class="section-count" id="pendingCount">0</span></h2>
+        </div>
+        <div class="list" id="pendingList"></div>
+      </section>
+    </div>
+
+    <div class="notice-bar" id="sampleBanner">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-info"></use></svg>
+      <div>일반용·태양광용 엑셀 양식을 모두 반영했어요. 예시 수용가 3곳은 <strong>수용가 탭</strong>에서 수정·삭제하거나 실제 수용가를 추가해 쓰시면 됩니다.</div>
+    </div>
+  </main>
+
+  <!-- TAB: CALENDAR -->
+  <main id="view-calendar" class="hidden">
+    <section class="card">
+      <div class="cal-head">
+        <button class="icon-btn" type="button" id="calPrevBtn" aria-label="이전 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+        </button>
+        <div class="cal-month" id="calTitle">2026년 12월</div>
+        <button class="icon-btn" type="button" id="calNextBtn" aria-label="다음 달">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+      <div class="cal-grid" id="calDow"></div>
+      <div class="cal-grid" id="calGrid"></div>
+    </section>
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title" id="calDayTitle">선택한 날짜 일정</h2>
+        <button class="text-btn accent" type="button" id="addSchedCalBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+          <span>일정 추가</span>
+        </button>
+      </div>
+      <div class="list" id="calDayList"></div>
+    </section>
+  </main>
+
+  <!-- TAB: SITES -->
+  <main id="view-sites" class="hidden">
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title">수용가 관리 <span class="section-count" id="sitesCount">0</span></h2>
+        <button class="text-btn accent" type="button" id="addSiteBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+          <span>수용가 추가</span>
+        </button>
+      </div>
+      <div class="search-wrap">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+        <input type="search" id="siteSearch" placeholder="수용가명, 주소, 담당자, 이메일 검색">
+      </div>
+      <div class="chip-row" id="siteFilterRow">
+        <button class="chip active" type="button" data-sfilter="all">전체</button>
+        <button class="chip" type="button" data-sfilter="general">일반 수용가</button>
+        <button class="chip" type="button" data-sfilter="solar">태양광 설비</button>
+      </div>
+      <div class="list" id="siteList"></div>
+    </section>
+  </main>
+
+  <!-- TAB: LOGS -->
+  <main id="view-logs" class="hidden">
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title">점검 이력 <span class="section-count" id="logsCount">0</span></h2>
+        <a class="btn sm subtle" id="csvExportBtn" download="전기안전점검일지.csv" href="#">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+          <span>CSV</span>
+        </a>
+      </div>
+      <div class="chip-row" id="logFilterRow">
+        <button class="chip active" type="button" data-filter="all">전체</button>
+        <button class="chip" type="button" data-filter="general">일반</button>
+        <button class="chip" type="button" data-filter="solar">태양광</button>
+        <button class="chip" type="button" data-filter="bad">부적합</button>
+      </div>
+      <div class="list" id="logList"></div>
+      <div style="margin-top: 14px;">
+        <a class="btn accent full" href="prompt:전기안전관리 점검일지 미니앱에 쌓인 점검 기록을 보고서(PDF·워드)로 정리해 줘">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-share"></use></svg>
+          <span>달래에게 PDF·워드 보고서로 정리 부탁하기</span>
+        </a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="tabbar" aria-label="하단 메뉴">
+  <button class="tab active" type="button" data-tab="home">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-home"></use></svg>
+    <span>홈</span>
+  </button>
+  <button class="tab" type="button" data-tab="calendar">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>
+    <span>월간일정</span>
+  </button>
+  <button class="tab" type="button" data-tab="sites">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg>
+    <span>수용가</span>
+  </button>
+  <button class="tab" type="button" data-tab="logs">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>
+    <span>점검이력</span>
+  </button>
+</nav>
+
+<!-- Inspection Form Sheet -->
+<div class="overlay" id="inspectSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="inspectTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="inspectTitle">점검기록표 작성</h2>
+      <button class="icon-btn" type="button" data-close="inspectSheet" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <input type="hidden" id="inspSchedId">
+
+      <!-- 양식 선택: 일반 수용가 / 태양광 설비 -->
+      <div class="mode-switch">
+        <button class="mode-btn active" type="button" data-form-mode="general">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-briefcase"></use></svg>
+          <span>일반 수용가</span>
+        </button>
+        <button class="mode-btn" type="button" data-form-mode="solar">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-sun"></use></svg>
+          <span>태양광 설비</span>
+        </button>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="inspSite">수용가</label>
+        <select class="select" id="inspSite"></select>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label" for="inspDate">점검일자</label>
+          <input class="input" type="date" id="inspDate">
+        </div>
+        <div class="field">
+          <label class="field-label" for="inspType">점검구분</label>
+          <select class="select" id="inspType">
+            <option value="일상점검">일상점검</option>
+            <option value="정기점검">정기점검</option>
+            <option value="임시점검">임시점검</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label" for="inspVoltage">송·수·배전전압</label>
+          <input class="input" type="text" id="inspVoltage" placeholder="예: 22.9kV / 380V">
+        </div>
+        <div class="field">
+          <label class="field-label" for="inspCap">계약용량 (kW)</label>
+          <input class="input" type="text" id="inspCap" placeholder="예: 300">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">계약종별</div>
+        <div class="check-chips" id="contractChips">
+          <button type="button" class="chk-chip" data-contract="수전설비">수전설비</button>
+          <button type="button" class="chk-chip" data-contract="발전설비">발전설비</button>
+          <button type="button" class="chk-chip" data-contract="부하설비">부하설비</button>
+        </div>
+      </div>
+
+      <!-- 일반 수용가 체크리스트 -->
+      <div id="generalFormArea">
+        <div id="generalCheckGroups"></div>
+
+        <div class="group-box">
+          <div class="group-head">
+            <div class="group-title">역률(%) · 최대전력(kW)</div>
+          </div>
+          <div class="row-2" style="margin-bottom:10px;">
+            <div>
+              <label class="field-label" for="gPowerFactor" style="margin-bottom:4px;">역률 (%)</label>
+              <input class="input" style="background:var(--card);" type="text" id="gPowerFactor" placeholder="예: 96.5">
+            </div>
+            <div>
+              <label class="field-label" for="gMaxPower" style="margin-bottom:4px;">최대전력 (kW)</label>
+              <input class="input" style="background:var(--card);" type="text" id="gMaxPower" placeholder="예: 185">
+            </div>
+          </div>
+          <div class="group-head" style="margin-top:6px;">
+            <div class="group-title">적산전력량계 지침 (1~10번)</div>
+          </div>
+          <div class="meter-grid" id="meterGrid10" style="margin-bottom:12px;"></div>
+          <div class="group-head" style="margin-top:6px;">
+            <div class="group-title">측정개소 (1개소 · A/B/C/N)</div>
+          </div>
+          <div id="measurePointsWrap"></div>
+        </div>
+      </div>
+
+      <!-- 태양광 설비 체크리스트 -->
+      <div id="solarFormArea" class="hidden">
+        <div id="solarCheckGroups"></div>
+
+        <div class="group-box">
+          <div class="group-head">
+            <div class="group-title">발전량 및 출력 계측</div>
+          </div>
+          <div class="row-3" style="margin-bottom:8px;">
+            <input class="input" style="background:var(--card);" type="text" id="sNowKw" placeholder="현재 kW">
+            <input class="input" style="background:var(--card);" type="text" id="sDayKwh" placeholder="금일 kWh">
+            <input class="input" style="background:var(--card);" type="text" id="sTotalMwh" placeholder="누적 MWh">
+          </div>
+          <div class="row-2">
+            <input class="input" style="background:var(--card);" type="text" id="sOutV" placeholder="출력전압 (V)">
+            <input class="input" style="background:var(--card);" type="text" id="sOutA" placeholder="출력전류 (A)">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="inspNote">점검결과 및 소견 (버튼 눌러 자동 작성·수정 가능)</label>
+        <div class="chip-row" id="notePresetRow" style="margin-bottom:8px;"></div>
+        <textarea class="textarea" id="inspNote" placeholder="특이사항, 부적합 항목 조치내용 및 소견을 입력해 주세요."></textarea>
+      </div>
+
+      <div class="field">
+        <div class="field-label">현장 사진 (최대 3장)</div>
+        <label class="btn subtle full" style="cursor:pointer;">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-camera"></use></svg>
+          <span>사진 선택 / 촬영</span>
+          <input type="file" id="inspPhotoInput" accept="image/*" multiple style="display:none;">
+        </label>
+        <div class="photo-grid" id="inspPhotoPreview"></div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label" for="inspConfirmer">확인자 (담당자)</label>
+          <input class="input" type="text" id="inspConfirmer" placeholder="수용가 담당자">
+        </div>
+        <div class="field">
+          <label class="field-label" for="inspWorker">점검자</label>
+          <input class="input" type="text" id="inspWorker" placeholder="조무중">
+        </div>
+      </div>
+
+      <!-- 하단 서명 패드 진입 카드 -->
+      <div class="field">
+        <div class="field-label">서명 (클릭하면 사인할 수 있어요)</div>
+        <div class="sig-grid">
+          <button type="button" class="sig-card" data-open-sig="confirmer">
+            <div class="sig-card-label">확인자(담당자) 서명</div>
+            <div class="sig-preview" id="sigPrevConfirmer">눌러서 사인하기</div>
+          </button>
+          <button type="button" class="sig-card" data-open-sig="inspector">
+            <div class="sig-card-label">점검자 서명</div>
+            <div class="sig-preview" id="sigPrevInspector">눌러서 사인하기</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="legal-box">
+        ＊전기사업법 제73조, 동 시행규칙 제44조 2항에 의한 직무를 수행하고 기록하였습니다.<br>
+        ＊전기설비의 유지관리가 전기사업법 제67조, 동 시행령 제43조에 의한 전기설비기술기준에 적합한지 점검하였습니다.<br>
+        <strong>㈜전기안전관리컨설팅</strong> · ☏ 063) 451-9050 · FAX 063) 451-9052
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn subtle" type="button" data-close="inspectSheet" style="flex:1;">취소</button>
+      <button class="btn key" type="button" id="saveInspBtn" style="flex:2;">점검 완료 · 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Edu Phrases Sheet -->
+<div class="overlay" id="eduPhrasesSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="eduPhrasesTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="eduPhrasesTitle">내 점검·안전교육 문구 관리 (20개)</h2>
+      <button class="icon-btn" type="button" data-close="eduPhrasesSheet" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div style="font-size:12px; color:var(--quiet); margin-bottom:10px; line-height:1.45;">
+        한 줄에 한 문구씩 자유롭게 수정·추가하세요. 점검표 작성 시 이 목록에서 <b>랜덤으로 2~3개</b>가 뽑혀 들어가고, 마지막에 적합 문구가 붙습니다.
+      </div>
+      <textarea class="textarea" id="eduPhrasesTextarea" style="min-height:300px; font-size:13px; line-height:1.6;" placeholder="한 줄에 하나씩 문구를 입력해 주세요."></textarea>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn subtle" type="button" id="resetEduPhrasesBtn" style="flex:1;">기본값 복원</button>
+      <button class="btn key" type="button" id="saveEduPhrasesBtn" style="flex:2;">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Signature Pad Sheet -->
+<div class="overlay top" id="sigSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sigSheetTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sigSheetTitle">서명 입력</h2>
+      <button class="icon-btn" type="button" data-close="sigSheet" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div style="font-size:13px; color:var(--quiet); margin-bottom:10px;">아래 흰 영역에 손가락으로 편하게 서명해 주세요.</div>
+      <div class="sig-pad-wrap">
+        <canvas id="sigCanvas" width="600" height="240"></canvas>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px;">
+        <button class="btn sm subtle" type="button" id="sigClearBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+          <span>다시 쓰기</span>
+        </button>
+        <label id="sigRememberWrap" class="chk-chip hidden" style="cursor:pointer;">
+          <input type="checkbox" id="sigRememberChk" style="display:none;">
+          <span>내 기본 서명으로 기억</span>
+        </label>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn subtle" type="button" data-close="sigSheet" style="flex:1;">취소</button>
+      <button class="btn key" type="button" id="sigApplyBtn" style="flex:2;">서명 적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- Site Form Sheet -->
+<div class="overlay" id="siteSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="siteSheetTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="siteSheetTitle">수용가 등록</h2>
+      <button class="icon-btn" type="button" data-close="siteSheet" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <input type="hidden" id="siteEditId">
+      <div class="field">
+        <div class="field-label">기본 점검 양식 *</div>
+        <div class="mode-switch" style="margin-bottom:0;">
+          <button class="mode-btn active" type="button" data-site-form="general">일반 수용가</button>
+          <button class="mode-btn" type="button" data-site-form="solar">태양광 설비</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="siteName">수용가명 *</label>
+        <input class="input" type="text" id="siteName" placeholder="예: 익산 중앙상가">
+      </div>
+      <div class="field">
+        <label class="field-label" for="siteAddr">주소</label>
+        <input class="input" type="text" id="siteAddr" placeholder="예: 전북 익산시 영등동 ...">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label" for="siteManager">담당자명</label>
+          <input class="input" type="text" id="siteManager" placeholder="예: 관리소장">
+        </div>
+        <div class="field">
+          <label class="field-label" for="sitePhone">담당자 휴대폰</label>
+          <input class="input" type="tel" id="sitePhone" placeholder="010-0000-0000">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="siteEmail">담당자 이메일 (점검일지 발송용)</label>
+        <input class="input" type="email" id="siteEmail" placeholder="example@company.com">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label" for="siteVoltage">송·수·배전전압</label>
+          <input class="input" type="text" id="siteVoltage" placeholder="예: 22.9kV / 380V">
+        </div>
+        <div class="field">
+          <label class="field-label" for="siteCap">계약용량 (kW)</label>
+          <input class="input" type="text" id="siteCap" placeholder="예: 300">
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label" for="siteCycle">월 점검 횟수</label>
+          <select class="select" id="siteCycle">
+            <option value="1">월 1회</option>
+            <option value="2">월 2회</option>
+            <option value="4">월 4회 (주 1회)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="siteContractTxt">계약종별</label>
+          <select class="select" id="siteContractTxt">
+            <option value="수전설비">수전설비</option>
+            <option value="발전설비">발전설비</option>
+            <option value="수전설비,발전설비">수전·발전설비</option>
+            <option value="수전설비,부하설비">수전·부하설비</option>
+            <option value="수전설비,발전설비,부하설비">수전·발전·부하</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">서류 사진 첨부 (사업자등록증 · 선임신고필증)</div>
+        <div style="font-size:12px; color:var(--quiet); margin-bottom:8px; line-height:1.45;">
+          사진을 찍거나 올려 보관할 수 있어요. 정보 자동 입력은 아래 버튼을 눌러 채팅으로 요청하시거나 사진을 보내 주시면 바로 채워 드릴게요.
+        </div>
+        <div class="row-2" style="margin-bottom:8px;">
+          <div style="background:var(--surface); border-radius:10px; padding:10px; text-align:center;">
+            <div style="font-size:12px; font-weight:600; margin-bottom:6px;">사업자등록증</div>
+            <div id="siteBizPreview" style="margin-bottom:6px;"></div>
+            <div style="display:flex; gap:4px;">
+              <label class="btn sm key" style="flex:1; cursor:pointer; padding:6px 4px; font-size:11px;">
+                <span>📷 촬영</span>
+                <input type="file" id="siteBizCamInput" accept="image/*" capture="environment" style="display:none;">
+              </label>
+              <label class="btn sm subtle" style="flex:1; cursor:pointer; padding:6px 4px; font-size:11px;">
+                <span>🖼️ 앨범</span>
+                <input type="file" id="siteBizInput" accept="image/*" style="display:none;">
+              </label>
+            </div>
+          </div>
+          <div style="background:var(--surface); border-radius:10px; padding:10px; text-align:center;">
+            <div style="font-size:12px; font-weight:600; margin-bottom:6px;">선임신고필증</div>
+            <div id="siteAppointPreview" style="margin-bottom:6px;"></div>
+            <div style="display:flex; gap:4px;">
+              <label class="btn sm key" style="flex:1; cursor:pointer; padding:6px 4px; font-size:11px;">
+                <span>📷 촬영</span>
+                <input type="file" id="siteAppointCamInput" accept="image/*" capture="environment" style="display:none;">
+              </label>
+              <label class="btn sm subtle" style="flex:1; cursor:pointer; padding:6px 4px; font-size:11px;">
+                <span>🖼️ 앨범</span>
+                <input type="file" id="siteAppointInput" accept="image/*" style="display:none;">
+              </label>
+            </div>
+          </div>
+        </div>
+        <a class="btn sm subtle full" href="prompt:전기안전관리 점검일지 수용가 서류 사진(사업자등록증·선임신고필증)을 읽고 수용가 정보를 자동으로 채워 주세요" style="text-decoration:none;">
+          <span>✨ 올린 서류로 자동 입력 요청하기</span>
+        </a>
+      </div>
+      <div class="field">
+        <label class="field-label" for="siteMemo">메모</label>
+        <textarea class="textarea" id="siteMemo" placeholder="전기실 위치, 열쇠 보관처, 특이설비 등"></textarea>
+      </div>
+      <div id="siteDeleteArea" class="hidden">
+        <button class="btn bad full" type="button" id="siteAskDelBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>
+          <span>수용가 삭제</span>
+        </button>
+        <div class="confirm-box hidden" id="siteDelConfirm">
+          <div>이 수용가를 삭제할까요? (기존 점검이력은 유지됩니다)</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn sm subtle" type="button" id="siteCancelDelBtn" style="flex:1;">취소</button>
+            <button class="btn sm bad" type="button" id="siteConfirmDelBtn" style="flex:1;">삭제 확정</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn subtle" type="button" data-close="siteSheet" style="flex:1;">취소</button>
+      <button class="btn key" type="button" id="saveSiteBtn" style="flex:2;">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Schedule Form Sheet -->
+<div class="overlay" id="schedSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="schedSheetTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="schedSheetTitle">점검 일정 추가</h2>
+      <button class="icon-btn" type="button" data-close="schedSheet" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label class="field-label" for="schedSite">수용가</label>
+        <select class="select" id="schedSite"></select>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label" for="schedDate">예정일</label>
+          <input class="input" type="date" id="schedDate">
+        </div>
+        <div class="field">
+          <label class="field-label" for="schedType">점검구분</label>
+          <select class="select" id="schedType">
+            <option value="일상점검">일상점검</option>
+            <option value="정기점검">정기점검</option>
+            <option value="임시점검">임시점검</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="schedMemo">메모</label>
+        <input class="input" type="text" id="schedMemo" placeholder="예: 오전 10시 정전 점검 협의">
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn subtle" type="button" data-close="schedSheet" style="flex:1;">취소</button>
+      <button class="btn key" type="button" id="saveSchedBtn" style="flex:2;">일정 등록</button>
+    </div>
+  </div>
+</div>
+
+<!-- Log Detail & Send Sheet -->
+<div class="overlay" id="logDetailSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="logDetailTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="logDetailTitle">점검기록표 확인 · 발송</h2>
+      <button class="icon-btn" type="button" data-close="logDetailSheet" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="logDetailBody"></div>
+    <div class="sheet-foot" id="logDetailFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // === 실제 엑셀 양식 1: 일반 수용가(공통) 점검기록표 ===
+  const GENERAL_GROUPS = [
+    {
+      id: 'hv', title: '특고(고압) 설비',
+      items: [
+        '가공전선로', '지중전선로', '수배전용개폐기', '배선 (모선)',
+        '피뢰기', '변성기', '전력퓨즈', '변압기',
+        '수배전반', '계전기류', '차단기류', '전력용콘덴서',
+        '보호설비', '부하설비', '접지시설', '기타설비'
+      ].map((label, i) => ({ key: `hv_${i}`, label }))
+    },
+    {
+      id: 'lv', title: '저압 설비',
+      items: [
+        '인입구 배선', '배·분전반', '배선용차단기', '누전차단기',
+        '개폐기', '배선', '전동기', '전열설비',
+        '용접기', '콘덴서', '조명설비', '구내전선로', '기타설비'
+      ].map((label, i) => ({ key: `lv_${i}`, label }))
+    },
+    {
+      id: 'gen', title: '발전 설비',
+      items: ['발전기', '차단장치', '축전장치'].map((label, i) => ({ key: `gen_${i}`, label }))
+    },
+    {
+      id: 'gpv', title: '태양광 발전설비 (해당 시)',
+      items: ['태양전지', '구동모터', '저압반', '제어반', '인버터', '저압배선'].map((label, i) => ({ key: `gpv_${i}`, label }))
+    },
+    {
+      id: 'tx', title: '송전설비 (해당 시)',
+      items: ['조작용구', '보호설비', '건물', '콘덴서', '차단기', '계전기', '변압기', '전력휴즈', '변성기', '피뢰기'].map((label, i) => ({ key: `tx_${i}`, label }))
+    }
+  ];
+
+  // === 실제 엑셀 양식 2: 태양광발전설비 점검기록표 ===
+  const SOLAR_GROUPS = [
+    {
+      id: 'pv', title: '1. 태양전지',
+      items: [
+        { key: 'pv_1', label: '출력', desc: '일사량 대비 안정적 출력 (월간 발전량 등) 확인' },
+        { key: 'pv_2', label: '외관', desc: '변색, 변형, 열화현상, 프레임 부식·손상 확인' },
+        { key: 'pv_3', label: '음영', desc: '어레이 설치장소 주변으로 인한 음영 발생 확인' },
+        { key: 'pv_4', label: '접속함', desc: '외함 부식·손상, 접속점·부속품 발열 등 확인' }
+      ]
+    },
+    {
+      id: 'sup', title: '2. 지지물',
+      items: [
+        { key: 'sup_1', label: '설치상태', desc: '지지물이 충격 등에 대하여 안전한 상태인지 확인' },
+        { key: 'sup_2', label: '도금상태', desc: '용융아연도금, 절단면·용접 부분 녹 방지 확인' },
+        { key: 'sup_3', label: '기초상태', desc: '기초부위, 지지대 등의 결속·정착상태 확인' },
+        { key: 'sup_4', label: '볼트체결상태', desc: '볼트·너트 사용, 녹 발생, 체결 상태 확인' },
+        { key: 'sup_5', label: '본딩', desc: '모듈과 지지대의 전기적 접속 상태 확인' }
+      ]
+    },
+    {
+      id: 'wire', title: '3. 전선로',
+      items: [
+        { key: 'wire_1', label: '전선연결', desc: '스트링별 DC 케이블 및 간선 접속부 발열 확인' },
+        { key: 'wire_2', label: '커넥터', desc: '모듈, 출력단자 파손 및 습기·빗물 침투 방지 확인' },
+        { key: 'wire_3', label: '고정', desc: '모듈 간 직렬배선이 바람에 흔들리지 않게 고정 확인' }
+      ]
+    },
+    {
+      id: 'inv', title: '4. 전력변환 장치 및 보호장치',
+      items: [
+        { key: 'inv_1', label: '외관', desc: '외함 손상, 도금상태 등 변형 여부 확인' },
+        { key: 'inv_2', label: '작동상태', desc: '소음, 진동, 냄새 등 평소와 다른 현상 확인' },
+        { key: 'inv_3', label: '전선로', desc: '배선 손상, 접속단자 체결 관통부분 마감 확인' },
+        { key: 'inv_4', label: '설치환경', desc: '제조사 제시 설치환경 준수 여부 확인' },
+        { key: 'inv_5', label: '보호값설정', desc: '저주파수 등 인버터 보호요소·계전기 설정치 확인' }
+      ]
+    },
+    {
+      id: 'env', title: '5. 주변환경',
+      items: [
+        { key: 'env_1', label: '부지안전', desc: '배수시설, 지지대, 지반침하, 축대균열, 누수 확인' },
+        { key: 'env_2', label: '구조물 등', desc: '지붕·기초·구조물 고정 및 별도 하중 위험 확인' }
+      ]
+    },
+    {
+      id: 'etc', title: '6. 기타',
+      items: [
+        { key: 'etc_1', label: '측정값', desc: '절연 및 접지저항 측정' },
+        { key: 'etc_2', label: '기술기준', desc: '기타 기술기준 등 관련 규정 적합 여부' }
+      ]
+    }
+  ];
+
+  const SAFETY_EDU = [
+    '1. 특고압 및 고압전선 가까이에서는 작업을 금하시기 바랍니다.',
+    '2. 모든 전기기계기구의 외함은 규정된(1·3종) 접지공사를 하고 접지저항치(각 10Ω, 100 Ω) 이하로 관리하여야 합니다.',
+    '3. 전기설비의 안전운전을 위해서는 규정에 맞는 케이블과 차단기등을 사용하고 항상 깨끗이 관리 유지 해야 합니다.',
+    '4. 전기설비는 교육을 받은 관리자나 당사의 전기안전관리자 이외에는 조작을 금하시기 바랍니다.',
+    '5. 부적합  전기설비를 방치하시면 감전,화재 등의 전기재해 및 정전등의 원인이 될수 있으니 조속히 개수하시기 바랍니다.'
+  ];
+
+  // 실무 한 줄 전기안전교육 문구 30개
+  const EDU_ONE_LINERS = [
+    '젖은 손으로 차단기나 콘센트를 절대 조작하지 마세요.',
+    '분전반·수배전반 주변에는 인화물 및 적치물을 두지 마세요.',
+    '누전차단기 시험 버튼을 월 1회 눌러 정상 동작을 확인하세요.',
+    '문어발식 멀티탭 사용을 금지하고 정격 용량을 준수하세요.',
+    '전기실 출입문은 관계자 외 출입금지 표시 및 시건장치를 유지하세요.',
+    '노후되거나 피복이 손상된 전선·코드는 즉시 교체하시기 바랍니다.',
+    '전기기계기구 외함의 접지선 탈락 및 단선 여부를 수시 확인하세요.',
+    '전기 작업 및 청소 시에는 반드시 전원을 차단(정전) 후 실시하세요.',
+    '수배전반 내부 먼지는 화재 원인이 되므로 주기적으로 청소하세요.',
+    '차단기 손잡이에 이물질을 끼우거나 임의로 고정하지 마세요.',
+    '비 오는 날 옥외 콘센트와 전선 접속부 빗물 침투에 주의하세요.',
+    '전열기·난방기 사용 후 퇴근 시에는 반드시 플러그를 뽑아 두세요.',
+    '고압·특고압 충전부 가까이에는 절대 접근하거나 작업하지 마세요.',
+    '임시배선 사용 시 전선이 눌리거나 밟히지 않도록 보호하세요.',
+    '비상용 발전기·UPS 주변은 항상 통풍과 청결 상태를 유지하세요.',
+    '계량기·차단기 발열, 탄 냄새, 이상 소음 발생 시 즉시 연락 바랍니다.',
+    '개폐기·차단기 조작은 반드시 교육받은 관리자 또는 안전관리자만 실시하세요.',
+    '소화기(CO2·분말)는 전기실 입구에 비치하고 압력 게이지를 확인하세요.',
+    '변압기실·전기실 환기구를 막아 내부 온도가 상승하지 않도록 주의하세요.',
+    '접속단자 풀림은 과열 원인이 되므로 정기적인 조임 상태를 확인하세요.',
+    '절연장갑·절연화 등 안전장구는 지정 장소에 건조·청결히 보관하세요.',
+    '옥외 조명 및 간판 배선은 방수 마감과 누전차단기 설치 여부를 확인하세요.',
+    '콘덴서 외함 팽창이나 누유가 발견되면 즉시 전원 차단 후 점검받으세요.',
+    '용접기·전동기 등 대전류 기기는 전용 회로를 사용하시기 바랍니다.',
+    '태양광 모듈·지지물 주변 잡초 및 수목을 정비해 음영과 화재를 예방하세요.',
+    '태양광 DC 케이블 및 커넥터가 바닥에 끌리거나 침수되지 않도록 고정하세요.',
+    '인버터 주변에 물건을 쌓지 말고 통풍 및 적정 온도를 유지하세요.',
+    '강풍·태풍 예보 전에는 옥외 지지물 볼트 풀림과 고정 상태를 점검하세요.',
+    '부적합 판정을 받은 설비는 감전·화재 예방을 위해 조속히 보수하세요.',
+    '정전이나 이상 징후 발생 시 임의 복구하지 말고 당사로 즉시 연락 바랍니다.'
+  ];
+
+  // 점검결과 및 소견 자동 입력 예시 (전기안전관리 실무 기준 3종)
+  const NOTE_PRESETS = {
+    general: [
+      { label: '정상 운전', text: '특고·저압 전기설비 외관 점검 및 계측 결과 이상 없이 정상 운전 중입니다. 전기실 청결 상태 및 안전장구 비치 양호.' },
+      { label: '청소·체결 권고', text: '수배전반·분전반 내부 먼지 제거 및 접속단자 체결 상태 지속 확인 필요. 접지저항 및 누전차단기 동작 상태 양호합니다.' },
+      { label: '부하·보수 권고', text: '일부 회로 부하 상승 및 노후 설비 발열 우려가 있어 주의 관찰이 필요합니다. 부적합 개소는 안전사고 예방을 위해 조속히 보수·교체 바랍니다.' }
+    ],
+    solar: [
+      { label: '정상 발전', text: '태양전지 모듈·지지물·전선로 및 인버터 작동 상태 전반적으로 양호하며, 일사량 대비 정상 발전 중입니다. 배수 및 부지 안전 이상 없음.' },
+      { label: '세척·음영 관리', text: '일부 모듈 표면 오염 및 주변 수목·잡초에 의한 음영 발생 우려가 있습니다. 발전효율 유지를 위해 모듈 세척 및 주변 정비를 권고합니다.' },
+      { label: '볼트·커넥터 점검', text: '지지물 볼트 체결 상태와 DC 케이블 커넥터 방수·고정 상태 지속 점검 필요. 인버터 통풍 및 설치환경 청결 유지 바랍니다.' }
+    ]
+  };
+
+  function getEduPhrases() {
+    const saved = readJSON('custom_edu_phrases', null);
+    if (Array.isArray(saved) && saved.length >= 2) return saved;
+    return EDU_ONE_LINERS.slice(0, 20);
+  }
+
+  function buildAutoNote(mode) {
+    const pool = [...getEduPhrases()].filter(s => String(s).trim());
+    const count = Math.min(pool.length, Math.random() < 0.5 ? 2 : 3);
+    const picked = [];
+    for (let i = 0; i < count; i++) {
+      const idx = Math.floor(Math.random() * pool.length);
+      picked.push(pool.splice(idx, 1)[0]);
+    }
+    const closing = '금일 점검 결과 적합하게 사용되고 있습니다.';
+    return picked.map(p => `• ${p}`).join('\n') + `\n${closing}`;
+  }
+
+  const state = {
+    tab: 'home',
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth(),
+    selectedDate: fmtDate(new Date()),
+    siteFilter: 'all',
+    logFilter: 'all',
+    siteQuery: '',
+    formMode: 'general',
+    siteFormMode: 'general',
+    contracts: ['수전설비'],
+    showAllMeters: false,
+    draftChecks: {},
+    draftMeters: {},
+    draftMeasures: [],
+    draftPhotos: [],
+    sigConfirmer: '',
+    sigInspector: '',
+    activeSigTarget: null,
+    sigHasDrawn: false
+  };
+
+  function fmtDate(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function todayStr() { return fmtDate(new Date()); }
+  function uid(prefix) { return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`; }
+  function readJSON(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } }
+  function writeJSON(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function getSites() { return readJSON('sites_index', []).map(id => readJSON(`site:${id}`, null)).filter(Boolean); }
+  function siteById(id) { return readJSON(`site:${id}`, null); }
+  function saveSite(site) {
+    const ids = readJSON('sites_index', []);
+    if (!ids.includes(site.id)) { ids.push(site.id); writeJSON('sites_index', ids); }
+    writeJSON(`site:${site.id}`, site);
+  }
+  function deleteSite(id) {
+    writeJSON('sites_index', readJSON('sites_index', []).filter(x => x !== id));
+    localStorage.removeItem(`site:${id}`);
+  }
+
+  function getSchedules() {
+    return readJSON('schedules_index', []).map(id => readJSON(`sched:${id}`, null)).filter(Boolean)
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
+  function saveSchedule(s) {
+    const ids = readJSON('schedules_index', []);
+    if (!ids.includes(s.id)) { ids.push(s.id); writeJSON('schedules_index', ids); }
+    writeJSON(`sched:${s.id}`, s);
+  }
+  function deleteSchedule(id) {
+    writeJSON('schedules_index', readJSON('schedules_index', []).filter(x => x !== id));
+    localStorage.removeItem(`sched:${id}`);
+  }
+
+  function getLogs() {
+    return readJSON('logs_index', []).map(id => readJSON(`log:${id}`, null)).filter(Boolean)
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+  }
+  function saveLog(l) {
+    const ids = readJSON('logs_index', []);
+    if (!ids.includes(l.id)) { ids.unshift(l.id); writeJSON('logs_index', ids); }
+    writeJSON(`log:${l.id}`, l);
+  }
+  function deleteLog(id) {
+    writeJSON('logs_index', readJSON('logs_index', []).filter(x => x !== id));
+    localStorage.removeItem(`log:${id}`);
+  }
+
+  function seedIfEmpty() {
+    if (localStorage.getItem('app_seeded')) return;
+    const t = new Date();
+    const d0 = fmtDate(t);
+    const d1 = fmtDate(new Date(t.getTime() + 86400000 * 2));
+    const dPrev = fmtDate(new Date(t.getTime() - 86400000 * 3));
+
+    const s1 = { id: 'site_sample1', name: '예시) 익산 중앙상가', formType: 'general', addr: '전북 익산시 영등동 000-00', manager: '관리소장', phone: '010-0000-0000', email: '', voltage: '22.9kV / 380V', capacity: '300', contracts: '수전설비,부하설비', cycle: '2', memo: '지하 1층 전기실 (수정·삭제 가능)' };
+    const s2 = { id: 'site_sample2', name: '예시) 영등 태양광발전소', formType: 'solar', addr: '전북 익산시 신용동 000-00', manager: '담당자', phone: '010-0000-0000', email: '', voltage: '380V', capacity: '100', contracts: '발전설비', cycle: '1', memo: '인버터 2대, 옥상 설치형' };
+    const s3 = { id: 'site_sample3', name: '예시) 신동 냉동창고', formType: 'general', addr: '전북 익산시 신동 000-00', manager: '시설팀장', phone: '010-0000-0000', email: '', voltage: '22.9kV / 380V', capacity: '500', contracts: '수전설비,발전설비', cycle: '4', memo: '비상발전기 월 1회 시운전' };
+    [s1, s2, s3].forEach(saveSite);
+
+    saveSchedule({ id: 'sched_sample1', siteId: s1.id, date: d0, type: '일상점검', memo: '금일 오전 방문 예정', status: 'pending' });
+    saveSchedule({ id: 'sched_sample2', siteId: s2.id, date: dPrev, type: '정기점검', memo: '인버터 발열 확인', status: 'pending' });
+    saveSchedule({ id: 'sched_sample3', siteId: s3.id, date: d1, type: '일상점검', memo: '냉동설비 부하 전류 체크', status: 'pending' });
+    localStorage.setItem('app_seeded', '1');
+  }
+
+  function hasBadCheck(checks) { return Object.values(checks || {}).includes('bad'); }
+  function resultSym(v) { return v === 'bad' ? '×' : v === 'na' ? '/' : '○'; }
+  function resultTxt(v) { return v === 'bad' ? '부적합' : v === 'na' ? '해당없음' : '적합'; }
+  function groupsForMode(mode) { return mode === 'solar' ? SOLAR_GROUPS : GENERAL_GROUPS; }
+
+  function buildSchedCard(s) {
+    const site = siteById(s.siteId) || { name: '삭제된 수용가', addr: '', phone: '', formType: 'general' };
+    const isDone = s.status === 'done';
+    const isOverdue = !isDone && s.date < todayStr();
+    const isSolar = site.formType === 'solar';
+    return `
+      <div class="item-row">
+        <div class="item-head">
+          <div style="min-width:0;">
+            <div class="item-name">${esc(site.name)}</div>
+            <div class="item-meta">
+              <div class="item-meta-line">
+                <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>
+                <span>${esc(s.date)} · ${esc(s.type)}${s.memo ? ' · ' + esc(s.memo) : ''}</span>
+              </div>
+              ${site.addr ? `<div class="item-meta-line"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>${esc(site.addr)}</span></div>` : ''}
+            </div>
+          </div>
+          <div class="pills">
+            <span class="pill ${isSolar ? 'solar' : 'gray'}">${isSolar ? '태양광' : '일반'}</span>
+            ${isDone ? `<span class="pill ok">완료</span>` : isOverdue ? `<span class="pill bad">지연</span>` : ''}
+          </div>
+        </div>
+        <div class="item-actions">
+          ${site.phone ? `<a class="btn sm" href="tel:${esc(site.phone.replace(/[^0-9+]/g, ''))}"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg><span>전화</span></a>` : ''}
+          ${isDone
+            ? `<button class="btn sm" type="button" data-action="view-sched-log" data-id="${esc(s.id)}">기록표·발송</button>`
+            : `<button class="btn sm key" type="button" data-action="start-inspect" data-sched="${esc(s.id)}" data-site="${esc(s.siteId)}" data-date="${esc(s.date)}" data-type="${esc(s.type)}"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg><span>안전점검</span></button>`}
+          ${!isDone ? `<button class="btn sm subtle" type="button" data-action="del-sched" data-id="${esc(s.id)}" aria-label="일정 삭제"><svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg></button>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function renderHome() {
+    const sites = getSites();
+    const scheds = getSchedules();
+    const logs = getLogs();
+    const t = todayStr();
+    const ym = t.slice(0, 7);
+    const todayScheds = scheds.filter(s => s.date === t && s.status !== 'done');
+    const pendingScheds = scheds.filter(s => s.status !== 'done');
+    const monthDone = logs.filter(l => (l.date || '').startsWith(ym)).length;
+
+    const now = new Date();
+    const dows = ['일', '월', '화', '수', '목', '금', '토'];
+    document.getElementById('heroDate').textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${dows[now.getDay()]})`;
+    document.getElementById('heroCount').innerHTML = `${todayScheds.length}<span>건</span>`;
+    document.getElementById('statPending').textContent = `${pendingScheds.length}건`;
+    document.getElementById('statDone').textContent = `${monthDone}건`;
+    document.getElementById('statSites').textContent = `${sites.length}곳`;
+    document.getElementById('todayCount').textContent = todayScheds.length;
+    document.getElementById('pendingCount').textContent = pendingScheds.length;
+
+    document.getElementById('todayList').innerHTML = todayScheds.length
+      ? todayScheds.map(buildSchedCard).join('')
+      : `<div class="empty">오늘 예정된 점검 일정이 없습니다.</div>`;
+    document.getElementById('pendingList').innerHTML = pendingScheds.length
+      ? pendingScheds.slice(0, 12).map(buildSchedCard).join('')
+      : `<div class="empty">미완료 일정이 없습니다.</div>`;
+    document.getElementById('sampleBanner').classList.toggle('hidden', !sites.some(s => s.id.startsWith('site_sample')));
+  }
+
+  function renderCalendar() {
+    const y = state.calYear, m = state.calMonth;
+    document.getElementById('calTitle').textContent = `${y}년 ${m + 1}월`;
+    const dows = ['일', '월', '화', '수', '목', '금', '토'];
+    document.getElementById('calDow').innerHTML = dows.map((d, i) => `<div class="cal-dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('');
+
+    const byDate = {};
+    getSchedules().forEach(s => { (byDate[s.date] = byDate[s.date] || []).push(s); });
+    const startDow = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const prevDays = new Date(y, m, 0).getDate();
+    const t = todayStr();
+
+    let cells = '';
+    for (let i = 0; i < 42; i++) {
+      let cy = y, cm = m, cd, other = false;
+      if (i < startDow) { cd = prevDays - startDow + i + 1; cm--; if (cm < 0) { cm = 11; cy--; } other = true; }
+      else if (i >= startDow + daysInMonth) { cd = i - startDow - daysInMonth + 1; cm++; if (cm > 11) { cm = 0; cy++; } other = true; }
+      else { cd = i - startDow + 1; }
+      const ds = `${cy}-${String(cm + 1).padStart(2, '0')}-${String(cd).padStart(2, '0')}`;
+      const list = byDate[ds] || [];
+      const dots = list.slice(0, 3).map(item => `<span class="cal-dot ${item.status === 'done' ? 'done' : ''}"></span>`).join('');
+      const cls = ['cal-cell', other ? 'other' : '', ds === t ? 'today' : '', ds === state.selectedDate ? 'selected' : ''].filter(Boolean).join(' ');
+      cells += `<button class="${cls}" type="button" data-cal-date="${ds}"><span class="cal-day-num">${cd}</span><span class="cal-dots">${dots}</span></button>`;
+    }
+    document.getElementById('calGrid').innerHTML = cells;
+    const selList = byDate[state.selectedDate] || [];
+    document.getElementById('calDayTitle').innerHTML = `${state.selectedDate} 일정 <span class="section-count">${selList.length}</span>`;
+    document.getElementById('calDayList').innerHTML = selList.length
+      ? selList.map(buildSchedCard).join('')
+      : `<div class="empty">이 날짜에 등록된 점검 일정이 없습니다.</div>`;
+  }
+
+  function renderSites() {
+    const q = state.siteQuery.trim().toLowerCase();
+    const sites = getSites().filter(s => {
+      if (state.siteFilter !== 'all' && (s.formType || 'general') !== state.siteFilter) return false;
+      if (!q) return true;
+      return `${s.name} ${s.addr} ${s.manager} ${s.phone} ${s.email || ''}`.toLowerCase().includes(q);
+    });
+    document.getElementById('sitesCount').textContent = sites.length;
+    const logs = getLogs();
+    document.getElementById('siteList').innerHTML = sites.length ? sites.map(s => {
+      const cnt = logs.filter(l => l.siteId === s.id).length;
+      const isSolar = s.formType === 'solar';
+      return `
+        <div class="item-row">
+          <div class="item-head">
+            <div style="min-width:0;">
+              <div class="item-name">${esc(s.name)}</div>
+              <div class="item-meta">
+                ${s.addr ? `<div class="item-meta-line"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>${esc(s.addr)}</span></div>` : ''}
+                <div class="item-meta-line">
+                  <svg class="glyph" aria-hidden="true"><use href="#glyph-user"></use></svg>
+                  <span>${esc(s.manager || '담당자 미입력')}${s.capacity ? ` · ${esc(s.capacity)}kW` : ''} · 월 ${esc(s.cycle || '1')}회</span>
+                </div>
+                ${s.email ? `<div class="item-meta-line"><svg class="glyph" aria-hidden="true"><use href="#glyph-mail"></use></svg><span>${esc(s.email)}</span></div>` : ''}
+              </div>
+            </div>
+            <div class="pills">
+              <span class="pill ${isSolar ? 'solar' : 'gray'}">${isSolar ? '태양광' : '일반'}</span>
+              <span class="pill gray">${cnt}건</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            ${s.phone ? `<a class="btn sm" href="tel:${esc(s.phone.replace(/[^0-9+]/g, ''))}"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg><span>전화</span></a>` : ''}
+            <button class="btn sm key" type="button" data-action="start-inspect" data-site="${esc(s.id)}">점검 작성</button>
+            <button class="btn sm" type="button" data-action="edit-site" data-id="${esc(s.id)}"><svg class="glyph" aria-hidden="true"><use href="#glyph-pencil"></use></svg><span>수정</span></button>
+          </div>
+        </div>`;
+    }).join('') : `<div class="empty">조건에 맞는 수용가가 없습니다.</div>`;
+  }
+
+  function renderLogs() {
+    const logs = getLogs().filter(l => {
+      if (state.logFilter === 'bad') return hasBadCheck(l.checks);
+      if (state.logFilter === 'general') return (l.formType || 'general') === 'general';
+      if (state.logFilter === 'solar') return l.formType === 'solar';
+      return true;
+    });
+    document.getElementById('logsCount').textContent = logs.length;
+    document.getElementById('logList').innerHTML = logs.length ? logs.map(l => {
+      const bad = hasBadCheck(l.checks);
+      const isSolar = l.formType === 'solar';
+      const sigMark = l.sigConfirmer ? ' · 서명완료' : '';
+      return `
+        <button class="item-row" type="button" data-action="view-log" data-id="${esc(l.id)}" style="text-align:left; width:100%;">
+          <div class="item-head" style="width:100%;">
+            <div style="min-width:0;">
+              <div class="item-name">${esc(l.siteName || '수용가')}</div>
+              <div class="item-meta">
+                <span>${esc(l.date)} · ${esc(l.type)} · ${esc(l.worker || '조무중')}${sigMark}</span>
+                ${l.note ? `<span>${esc(l.note.slice(0, 48))}${l.note.length > 48 ? '…' : ''}</span>` : ''}
+              </div>
+            </div>
+            <div class="pills">
+              <span class="pill ${isSolar ? 'solar' : 'gray'}">${isSolar ? '태양광' : '일반'}</span>
+              <span class="pill ${bad ? 'bad' : 'ok'}">${bad ? '부적합' : '적합'}</span>
+            </div>
+          </div>
+        </button>`;
+    }).join('') : `<div class="empty">조건에 맞는 점검 이력이 없습니다.</div>`;
+
+    const rows = [['점검일자', '양식', '수용가명', '점검구분', '전압', '계약용량(kW)', '점검자', '확인자', '종합결과', '소견']];
+    getLogs().forEach(l => {
+      rows.push([
+        l.date, l.formType === 'solar' ? '태양광' : '일반', l.siteName || '', l.type,
+        l.voltage || '', l.capacity || '', l.worker || '', l.confirmer || '',
+        hasBadCheck(l.checks) ? '부적합있음' : '적합', (l.note || '').replace(/\n/g, ' ')
+      ]);
+    });
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    document.getElementById('csvExportBtn').href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  }
+
+  function renderAll() { renderHome(); renderCalendar(); renderSites(); renderLogs(); }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    ['home', 'calendar', 'sites', 'logs'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab));
+    document.querySelectorAll('.tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function openSheet(id) { document.getElementById(id).classList.add('open'); }
+  function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+
+  function populateSiteSelect(selId, selectedId) {
+    const sites = getSites();
+    const sel = document.getElementById(selId);
+    sel.innerHTML = sites.map(s => `<option value="${esc(s.id)}" ${s.id === selectedId ? 'selected' : ''}>${esc(s.name)} (${s.formType === 'solar' ? '태양광' : '일반'})</option>`).join('');
+  }
+
+  function renderNotePresets() {
+    const presets = NOTE_PRESETS[state.formMode] || NOTE_PRESETS.general;
+    document.getElementById('notePresetRow').innerHTML =
+      `<button type="button" class="chip active" id="autoEduNoteBtn">🎲 랜덤 2~3개+적합</button>` +
+      `<button type="button" class="chip" id="editEduPhrasesBtn">✏️ 내 문구 20개 관리</button>` +
+      presets.map((p, i) => `<button type="button" class="chip" data-note-preset="${i}">+ ${esc(p.label)}</button>`).join('');
+  }
+
+  function setFormMode(mode) {
+    state.formMode = mode;
+    document.querySelectorAll('[data-form-mode]').forEach(b => b.classList.toggle('active', b.dataset.formMode === mode));
+    document.getElementById('generalFormArea').classList.toggle('hidden', mode !== 'general');
+    document.getElementById('solarFormArea').classList.toggle('hidden', mode !== 'solar');
+    renderCheckGroups();
+    renderNotePresets();
+  }
+
+  function renderCheckGroups() {
+    const isSolar = state.formMode === 'solar';
+    const groups = groupsForMode(state.formMode);
+    const targetId = isSolar ? 'solarCheckGroups' : 'generalCheckGroups';
+    document.getElementById(targetId).innerHTML = groups.map(g => `
+      <div class="group-box">
+        <div class="group-head">
+          <div class="group-title">${esc(g.title)}</div>
+          <button type="button" class="group-all-ok" data-group-ok="${g.id}">전체 ○</button>
+        </div>
+        ${g.items.map(item => {
+          const val = state.draftChecks[item.key] || 'ok';
+          if (isSolar) {
+            return `
+              <div class="chk-row-stack">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <div class="chk-label">${esc(item.label)}</div>
+                  <div class="ox-group">
+                    <button type="button" class="ox-btn ${val === 'ok' ? 'sel-ok' : ''}" data-chk-key="${item.key}" data-chk-val="ok">○</button>
+                    <button type="button" class="ox-btn ${val === 'bad' ? 'sel-bad' : ''}" data-chk-key="${item.key}" data-chk-val="bad">×</button>
+                    <button type="button" class="ox-btn ${val === 'na' ? 'sel-na' : ''}" data-chk-key="${item.key}" data-chk-val="na">/</button>
+                  </div>
+                </div>
+                <div class="chk-desc">${esc(item.desc)}</div>
+              </div>`;
+          }
+          return `
+            <div class="chk-row">
+              <div class="chk-label">${esc(item.label)}</div>
+              <div class="ox-group">
+                <button type="button" class="ox-btn ${val === 'ok' ? 'sel-ok' : ''}" data-chk-key="${item.key}" data-chk-val="ok">○</button>
+                <button type="button" class="ox-btn ${val === 'bad' ? 'sel-bad' : ''}" data-chk-key="${item.key}" data-chk-val="bad">×</button>
+                <button type="button" class="ox-btn ${val === 'na' ? 'sel-na' : ''}" data-chk-key="${item.key}" data-chk-val="na">/</button>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`).join('');
+  }
+
+  function emptyMeasures() {
+    return [{
+      name: '',
+      leak: '',
+      rows: { A: { v: '', a: '' }, B: { v: '', a: '' }, C: { v: '', a: '' }, N: { v: '', a: '' } }
+    }];
+  }
+
+  function renderMeters() {
+    // 1) 적산전력량계 지침 (10칸, 번호 없이 빈칸)
+    let mHtml = '';
+    for (let i = 1; i <= 10; i++) {
+      mHtml += `<div class="meter-cell"><input type="text" data-meter="${i}" value="${esc(state.draftMeters[i] || '')}" placeholder=""></div>`;
+    }
+    const mg = document.getElementById('meterGrid10');
+    if (mg) mg.innerHTML = mHtml;
+
+    // 2) 측정개소 1곳 (A/B/C/N)
+    if (!Array.isArray(state.draftMeasures) || state.draftMeasures.length < 1) {
+      state.draftMeasures = emptyMeasures();
+    }
+    const mp = state.draftMeasures[0];
+    const phases = ['A', 'B', 'C', 'N'];
+    const html = `
+      <div style="background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px;">
+        <div class="row-2" style="margin-bottom:8px;">
+          <input class="input" type="text" data-mp-idx="0" data-mp-field="name" value="${esc(mp.name || '')}" placeholder="측정개소명 (예: 메인 VCB)">
+          <input class="input" type="text" data-mp-idx="0" data-mp-field="leak" value="${esc(mp.leak || '')}" placeholder="누설전류 (mA)">
+        </div>
+        <div style="display:grid; grid-template-columns:30px 1fr 1fr; gap:6px; align-items:center;">
+          <div></div>
+          <div style="font-size:11px; font-weight:600; color:var(--quiet); text-align:center;">전압 (V)</div>
+          <div style="font-size:11px; font-weight:600; color:var(--quiet); text-align:center;">전류 (A)</div>
+          ${phases.map(ph => `
+            <div style="font-size:13px; font-weight:700; text-align:center;">${ph}</div>
+            <input class="input" style="min-height:36px; padding:6px 8px; font-size:13px;" type="text" data-mp-idx="0" data-mp-phase="${ph}" data-mp-col="v" value="${esc((mp.rows && mp.rows[ph] && mp.rows[ph].v) || '')}" placeholder="V">
+            <input class="input" style="min-height:36px; padding:6px 8px; font-size:13px;" type="text" data-mp-idx="0" data-mp-phase="${ph}" data-mp-col="a" value="${esc((mp.rows && mp.rows[ph] && mp.rows[ph].a) || '')}" placeholder="A">
+          `).join('')}
+        </div>
+      </div>
+    `;
+    const el = document.getElementById('measurePointsWrap');
+    if (el) el.innerHTML = html;
+  }
+
+  function renderContractChips() {
+    document.querySelectorAll('#contractChips .chk-chip').forEach(b => {
+      b.classList.toggle('on', state.contracts.includes(b.dataset.contract));
+    });
+  }
+
+  function renderSigPreviews() {
+    document.getElementById('sigPrevConfirmer').innerHTML = state.sigConfirmer
+      ? `<img src="${state.sigConfirmer}" alt="확인자 서명">` : '눌러서 사인하기';
+    document.getElementById('sigPrevInspector').innerHTML = state.sigInspector
+      ? `<img src="${state.sigInspector}" alt="점검자 서명">` : '눌러서 사인하기';
+  }
+
+  function renderPhotoPreview() {
+    document.getElementById('inspPhotoPreview').innerHTML = state.draftPhotos.map((src, i) => `
+      <div class="photo-box">
+        <img src="${src}" alt="현장 사진 ${i + 1}">
+        <button class="photo-del" type="button" data-del-photo="${i}" aria-label="사진 삭제">
+          <svg class="glyph" style="width:14px;height:14px;" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>`).join('');
+  }
+
+  function applySiteDefaultsToForm(site) {
+    if (!site) return;
+    // 직전 최근 점검 기록이 있으면 그대로 불러오기!
+    const prevLog = getLogs().find(x => x.siteId === site.id);
+    document.getElementById('inspVoltage').value = (prevLog && prevLog.voltage) || site.voltage || '';
+    document.getElementById('inspCap').value = (prevLog && prevLog.capacity) || site.capacity || '';
+    document.getElementById('inspConfirmer').value = (prevLog && prevLog.confirmer) || site.manager || '';
+    state.contracts = (prevLog && Array.isArray(prevLog.contracts) && prevLog.contracts.length)
+      ? [...prevLog.contracts]
+      : (site.contracts ? site.contracts.split(',').map(s => s.trim()).filter(Boolean) : ['수전설비']);
+    renderContractChips();
+    const targetMode = (prevLog && prevLog.formType) || (site.formType === 'solar' ? 'solar' : 'general');
+    if (prevLog) {
+      state.draftChecks = { ...(prevLog.checks || {}) };
+      state.draftMeters = { ...(prevLog.meters || {}) };
+      state.draftMeasures = (Array.isArray(prevLog.measures) && prevLog.measures.length)
+        ? [JSON.parse(JSON.stringify(prevLog.measures[0]))]
+        : emptyMeasures();
+      if (prevLog.genMetrics) {
+        document.getElementById('gPowerFactor').value = prevLog.genMetrics.pf || '';
+        document.getElementById('gMaxPower').value = prevLog.genMetrics.maxKw || '';
+      }
+      if (prevLog.solarMetrics) {
+        document.getElementById('sNowKw').value = prevLog.solarMetrics.nowKw || '';
+        document.getElementById('sDayKwh').value = prevLog.solarMetrics.dayKwh || '';
+        document.getElementById('sTotalMwh').value = prevLog.solarMetrics.totalMwh || '';
+        document.getElementById('sOutV').value = prevLog.solarMetrics.outV || '';
+        document.getElementById('sOutA').value = prevLog.solarMetrics.outA || '';
+      }
+    } else {
+      state.draftChecks = {};
+      state.draftMeters = {};
+      state.draftMeasures = emptyMeasures();
+    }
+    setFormMode(targetMode);
+    renderMeters();
+    if (prevLog) toast(`직전 점검기록(${prevLog.date}) 값을 불러왔어요`);
+  }
+
+  function openInspectSheet(opts = {}) {
+    const sites = getSites();
+    if (!sites.length) { toast('먼저 수용가를 등록해 주세요'); switchTab('sites'); openSiteSheet(); return; }
+    const site = siteById(opts.siteId) || sites[0];
+    document.getElementById('inspSchedId').value = opts.schedId || '';
+    populateSiteSelect('inspSite', site.id);
+    document.getElementById('inspDate').value = opts.date || todayStr();
+    document.getElementById('inspType').value = opts.type || '일상점검';
+    document.getElementById('inspWorker').value = localStorage.getItem('last_worker') || '조무중';
+    document.getElementById('inspNote').value = buildAutoNote(site.formType === 'solar' ? 'solar' : 'general');
+    ['gPowerFactor', 'gMaxPower', 'sNowKw', 'sDayKwh', 'sTotalMwh', 'sOutV', 'sOutA'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    state.draftChecks = {};
+    state.draftMeters = {};
+    state.draftMeasures = emptyMeasures();
+    state.draftPhotos = [];
+    state.showAllMeters = false;
+    state.sigConfirmer = '';
+    state.sigInspector = localStorage.getItem('default_inspector_sig') || '';
+    renderMeters();
+    renderPhotoPreview();
+    renderSigPreviews();
+    applySiteDefaultsToForm(site);
+    openSheet('inspectSheet');
+  }
+
+  // === Signature Pad Canvas ===
+  const sigCanvas = document.getElementById('sigCanvas');
+  const sigCtx = sigCanvas.getContext('2d');
+  let isDrawing = false;
+
+  function clearSigCanvas() {
+    sigCtx.fillStyle = '#FFFFFF';
+    sigCtx.fillRect(0, 0, sigCanvas.width, sigCanvas.height);
+    sigCtx.strokeStyle = '#111214';
+    sigCtx.lineWidth = 4;
+    sigCtx.lineCap = 'round';
+    sigCtx.lineJoin = 'round';
+    state.sigHasDrawn = false;
+  }
+
+  function canvasPoint(e) {
+    const rect = sigCanvas.getBoundingClientRect();
+    const src = e.touches && e.touches[0] ? e.touches[0] : e;
+    return {
+      x: (src.clientX - rect.left) * (sigCanvas.width / rect.width),
+      y: (src.clientY - rect.top) * (sigCanvas.height / rect.height)
+    };
+  }
+
+  function sigStart(e) {
+    e.preventDefault();
+    isDrawing = true;
+    const p = canvasPoint(e);
+    sigCtx.beginPath();
+    sigCtx.moveTo(p.x, p.y);
+  }
+  function sigMove(e) {
+    if (!isDrawing) return;
+    e.preventDefault();
+    const p = canvasPoint(e);
+    sigCtx.lineTo(p.x, p.y);
+    sigCtx.stroke();
+    state.sigHasDrawn = true;
+  }
+  function sigEnd() { isDrawing = false; }
+
+  sigCanvas.addEventListener('pointerdown', sigStart);
+  sigCanvas.addEventListener('pointermove', sigMove);
+  window.addEventListener('pointerup', sigEnd);
+  sigCanvas.addEventListener('touchstart', sigStart, { passive: false });
+  sigCanvas.addEventListener('touchmove', sigMove, { passive: false });
+  window.addEventListener('touchend', sigEnd);
+
+  function openSigSheet(target) {
+    state.activeSigTarget = target;
+    document.getElementById('sigSheetTitle').textContent = target === 'confirmer' ? '확인자(담당자) 서명' : '점검자 서명';
+    const remWrap = document.getElementById('sigRememberWrap');
+    remWrap.classList.toggle('hidden', target !== 'inspector');
+    remWrap.classList.remove('on');
+    document.getElementById('sigRememberChk').checked = false;
+    clearSigCanvas();
+    openSheet('sigSheet');
+  }
+
+  document.getElementById('sigRememberWrap').addEventListener('click', e => {
+    e.preventDefault();
+    const chk = document.getElementById('sigRememberChk');
+    chk.checked = !chk.checked;
+    document.getElementById('sigRememberWrap').classList.toggle('on', chk.checked);
+  });
+  document.getElementById('sigClearBtn').addEventListener('click', clearSigCanvas);
+  document.getElementById('sigApplyBtn').addEventListener('click', () => {
+    if (!state.sigHasDrawn) { toast('서명을 먼저 입력해 주세요'); return; }
+    const dataUrl = sigCanvas.toDataURL('image/png');
+    if (state.activeSigTarget === 'confirmer') state.sigConfirmer = dataUrl;
+    else {
+      state.sigInspector = dataUrl;
+      if (document.getElementById('sigRememberChk').checked) {
+        localStorage.setItem('default_inspector_sig', dataUrl);
+        toast('내 기본 서명으로 기억했어요');
+      }
+    }
+    renderSigPreviews();
+    closeSheet('sigSheet');
+  });
+
+  // === Build SMS / Email summary & PNG Report Image ===
+  function buildShareText(l) {
+    const isSolar = l.formType === 'solar';
+    const groups = groupsForMode(l.formType);
+    const badItems = [];
+    groups.forEach(g => g.items.forEach(it => {
+      if ((l.checks || {})[it.key] === 'bad') badItems.push(`${it.label}`);
+    }));
+    const lines = [
+      `[${isSolar ? '태양광발전설비' : '전기설비'} 점검기록표]`,
+      `수용가: ${l.siteName}`,
+      `점검일: ${l.date} (${l.type})`,
+      `종합결과: ${badItems.length ? `부적합 ${badItems.length}건 (${badItems.join(', ')})` : '전체 적합'}`,
+    ];
+    if (isSolar && l.solarMetrics) {
+      const m = l.solarMetrics;
+      const parts = [
+        m.nowKw ? `현재 ${m.nowKw}kW` : '',
+        m.dayKwh ? `금일 ${m.dayKwh}kWh` : '',
+        m.totalMwh ? `누적 ${m.totalMwh}MWh` : ''
+      ].filter(Boolean);
+      if (parts.length) lines.push(`발전량: ${parts.join(' / ')}`);
+    } else if (l.genMetrics) {
+      const m = l.genMetrics;
+      const parts = [m.pf ? `역률 ${m.pf}%` : '', m.maxKw ? `최대전력 ${m.maxKw}kW` : ''].filter(Boolean);
+      if (parts.length) lines.push(`계측: ${parts.join(' / ')}`);
+    }
+    if (l.note) lines.push(`소견: ${l.note}`);
+    lines.push(`점검자: ${l.worker || '조무중'}${l.confirmer ? ' / 확인자: ' + l.confirmer : ''}`);
+    lines.push(`㈜전기안전관리컨설팅 ☏ 063-451-9050`);
+    return lines.join('\n');
+  }
+
+  function loadImg(src) {
+    return new Promise(res => {
+      if (!src) return res(null);
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => res(null);
+      img.src = src;
+    });
+  }
+
+  async function renderReportPng(l) {
+    const isSolar = l.formType === 'solar';
+    const W = 1240, H = 1754; // Logical A4 layout
+    const SCALE = 2; // 2480×3508px (true 300 DPI print-grade A4)
+    const c = document.createElement('canvas');
+    c.width = W * SCALE; c.height = H * SCALE;
+    const ctx = c.getContext('2d');
+    ctx.scale(SCALE, SCALE);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+
+    // Column grid derived directly from Excel B..Q widths
+    const colW = [7.75, 10.25, 7.38, 7.62, 11.62, 8.38, 6.5, 11.88, 8.5, 5.75, 8.38, 5.62, 3.75, 8.38, 7.5, 9.25];
+    const totalCW = colW.reduce((a, b) => a + b, 0);
+    const ML = 56, MR = 56, MT = 56;
+    const TW = W - ML - MR;
+    const cx = [];
+    let acc = ML;
+    cx.push(acc);
+    for (let i = 0; i < colW.length; i++) {
+      acc += (colW[i] / totalCW) * TW;
+      cx.push(acc);
+    }
+    const cidx = ch => ch.charCodeAt(0) - 'B'.charCodeAt(0); // B -> 0, Q -> 15
+    const x1 = ch => cx[cidx(ch)];
+    const x2 = ch => cx[cidx(ch) + 1];
+
+    function box(ca, cb, y, h, lw = 1.1, stroke = '#111214', fill = null) {
+      const X = x1(ca), BW = x2(cb) - X;
+      if (fill) { ctx.fillStyle = fill; ctx.fillRect(X, y, BW, h); }
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      ctx.strokeRect(X, y, BW, h);
+    }
+
+    function outerFrame(yTop, yBottom) {
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 3.0;
+      ctx.strokeRect(x1('B'), yTop, x2('Q') - x1('B'), yBottom - yTop);
+    }
+
+    function textIn(ca, cb, y, h, txt, opts = {}) {
+      const {
+        size = 16,
+        weight = '500',
+        color = '#000000',
+        align = 'center',
+        padX = 6,
+        vpad = 0
+      } = opts;
+      const cellW = x2(cb) - x1(ca) - padX * 2;
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'middle';
+      const lines = String(txt || '').split('\n');
+      let fs = size;
+      // Auto-fit font size so text NEVER overflows or overlaps cell borders
+      while (fs > 9) {
+        ctx.font = `${weight} ${fs}px Pretendard, sans-serif`;
+        const maxW = Math.max(...lines.map(ln => ctx.measureText(ln).width));
+        if (maxW <= cellW || cellW <= 4) break;
+        fs -= 0.5;
+      }
+      ctx.font = `${weight} ${fs}px Pretendard, sans-serif`;
+      const lh = fs * 1.24;
+      const startY = y + h / 2 - ((lines.length - 1) * lh) / 2 + vpad;
+      const tx = align === 'left' ? x1(ca) + padX : align === 'right' ? x2(cb) - padX : (x1(ca) + x2(cb)) / 2;
+      ctx.textAlign = align;
+      lines.forEach((ln, i) => ctx.fillText(ln, tx, startY + i * lh));
+    }
+
+    function symText(v) { return v === 'bad' ? '×' : v === 'na' ? '/' : '○'; }
+    function symColor(v) { return v === 'bad' ? '#C93131' : '#000000'; }
+
+    // Title (Row 2: Excel 30pt center) — NO underline, pure white ground
+    let y = MT + 14;
+    const titleH = 74;
+    textIn('B', 'Q', y, titleH, isSolar ? '태양광발전설비 점검기록표' : '전기설비 점검기록표', {
+      size: 44, weight: '500'
+    });
+    y += titleH + 6;
+
+    // Date line (Row 4: Excel 14pt center, auto-filled with inspection date)
+    const dParts = String(l.date || todayStr()).split('-');
+    const dateDisplay = dParts.length === 3 ? `${dParts[0]}  .  ${dParts[1]}  .  ${dParts[2]}  .` : l.date;
+    textIn('L', 'Q', y, 28, dateDisplay, { size: 19, weight: '500', align: 'center', padX: 4 });
+    y += 30;
+
+    // Header Info Box (Rows 5–6: Excel 14pt)
+    const hdrTop = y;
+    const r5H = 46, r6H = 46;
+    box('B', 'C', y, r5H, 1.2, '#000000');
+    box('D', 'H', y, r5H, 1.2, '#000000');
+    box('I', 'K', y, r5H, 1.2, '#000000');
+    box('L', 'Q', y, r5H, 1.2, '#000000');
+    textIn('B', 'C', y, r5H, '수 용 가 명', { size: 18, weight: '500' });
+    textIn('D', 'H', y, r5H, l.siteName || '', { size: 18, weight: '600', align: 'left', padX: 12 });
+    textIn('I', 'K', y, r5H, '송.수.배전전압', { size: 17, weight: '500' });
+    textIn('L', 'Q', y, r5H, l.voltage || 'KV/               V', { size: 17, weight: '500' });
+    y += r5H;
+
+    box('B', 'C', y, r6H, 1.2, '#000000');
+    box('D', 'F', y, r6H, 1.2, '#000000');
+    box('G', 'I', y, r6H, 1.2, '#000000');
+    box('J', 'Q', y, r6H, 1.2, '#000000');
+    textIn('B', 'C', y, r6H, '계 약 용 량', { size: 18, weight: '500' });
+    textIn('D', 'F', y, r6H, `${l.capacity || ''}   KW`, { size: 17, weight: '500', align: 'right', padX: 12 });
+    textIn('G', 'I', y, r6H, '계 약 종 별', { size: 18, weight: '500' });
+    const ct = l.contracts || [];
+    const ctStr = `수전설비( ${ct.includes('수전설비') ? '○' : '  '} ),발전설비( ${ct.includes('발전설비') ? '○' : '  '} ),부하설비( ${ct.includes('부하설비') ? '○' : '  '} )`;
+    textIn('J', 'Q', y, r6H, ctStr, { size: 16, weight: '500' });
+    y += r6H;
+    outerFrame(hdrTop, y);
+    y += 12;
+
+    const checks = l.checks || {};
+
+    if (!isSolar) {
+      // === EXACT GENERAL EXCEL LAYOUT (Rows 8–47) ===
+      const tblTop = y;
+      const hH = 54;
+      box('B', 'C', y, hH, 1.3, '#000000');
+      box('D', 'D', y, hH, 1.3, '#000000');
+      box('E', 'F', y, hH, 1.3, '#000000');
+      box('G', 'G', y, hH, 1.3, '#000000');
+      box('H', 'I', y, hH, 1.3, '#000000');
+      box('J', 'J', y, hH, 1.3, '#000000');
+      box('K', 'Q', y, hH, 1.3, '#000000');
+      textIn('B', 'C', y, hH, '특고(고압)\n설     비', { size: 17, weight: '700' });
+      textIn('D', 'D', y, hH, '점검\n결과', { size: 16, weight: '700', padX: 3 });
+      textIn('E', 'F', y, hH, '저 압 설 비', { size: 17, weight: '700' });
+      textIn('G', 'G', y, hH, '점검\n결과', { size: 16, weight: '700', padX: 3 });
+      textIn('H', 'I', y, hH, '태 양 광\n발전설비', { size: 17, weight: '700' });
+      textIn('J', 'J', y, hH, '점검\n결과', { size: 16, weight: '700', padX: 3 });
+      textIn('K', 'Q', y, hH, '적산전력량계지침', { size: 17, weight: '700' });
+      y += hH;
+      ctx.strokeStyle = '#000000'; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(x1('B'), y); ctx.lineTo(x2('Q'), y); ctx.stroke();
+
+      // Exact Excel text & spacing for every row 11..26
+      const hvItems = ['가공전선로','지중전선로','수배전용개폐기','배선 (모선)','피 뢰 기','변 성 기','전 력 퓨 즈','변 압 기','수 배 전 반','계 전 기 류','차 단 기 류','전력용콘덴서','보 호 설 비','부 하 설 비','접 지 시 설','기 타 설 비'];
+      const lvItems = ['인입구 배선','배 ․ 분전반','배선용차단기','누전차단기','개 폐 기','배 선','전 동 기','전 열 설 비','용 접 기','콘 덴 서','조 명 설 비','구내전선로','기 타 설 비'];
+      const genItems = ['발전기','차단장치','축전장치'];
+      const gpvItems = ['태양전지','구동모터','저 압 반','제 어 반','인 버 터','저압배선'];
+      const txItems = ['조작용구','보호설비','건  물','콘덴서','차단기','계전기','변압기','전력휴즈','변성기','피뢰기'];
+      const meters = l.meters || {};
+
+      const rh = 38;
+      const bodyStartY = y;
+
+      // Vertical merged labels (E24:E26, H17:H26)
+      box('E', 'E', bodyStartY + 13 * rh, 3 * rh, 1.1, '#000000');
+      textIn('E', 'E', bodyStartY + 13 * rh, 3 * rh, '발전\n설비', { size: 16, weight: '500', padX: 2 });
+
+      box('H', 'H', bodyStartY + 6 * rh, 10 * rh, 1.1, '#000000');
+      textIn('H', 'H', bodyStartY + 6 * rh, 10 * rh, '송\n전\n설\n비', { size: 16, weight: '500', padX: 2 });
+
+      for (let i = 0; i < 16; i++) {
+        const ry = bodyStartY + i * rh;
+        // Col 1: 특고(고압)
+        box('B', 'C', ry, rh, 1.0, '#000000');
+        box('D', 'D', ry, rh, 1.0, '#000000');
+        textIn('B', 'C', ry, rh, hvItems[i], { size: 16, weight: '400', padX: 4 });
+        const hv = checks[`hv_${i}`] || 'ok';
+        textIn('D', 'D', ry, rh, symText(hv), { size: 19, weight: '700', color: symColor(hv), padX: 2 });
+
+        // Col 2: 저압 (0..12) & 발전 (13..15)
+        if (i < 13) {
+          box('E', 'F', ry, rh, 1.0, '#000000');
+          box('G', 'G', ry, rh, 1.0, '#000000');
+          textIn('E', 'F', ry, rh, lvItems[i], { size: 16, weight: '400', padX: 4 });
+          const lv = checks[`lv_${i}`] || 'ok';
+          textIn('G', 'G', ry, rh, symText(lv), { size: 19, weight: '700', color: symColor(lv), padX: 2 });
+        } else {
+          const gi = i - 13;
+          box('F', 'F', ry, rh, 1.0, '#000000');
+          box('G', 'G', ry, rh, 1.0, '#000000');
+          textIn('F', 'F', ry, rh, genItems[gi], { size: 16, weight: '400', padX: 4 });
+          const gv = checks[`gen_${gi}`] || 'na';
+          textIn('G', 'G', ry, rh, symText(gv), { size: 19, weight: '700', color: symColor(gv), padX: 2 });
+        }
+
+        // Col 3: 태양광(0..5) & 송전설비(6..15)
+        if (i < 6) {
+          box('H', 'I', ry, rh, 1.0, '#000000');
+          box('J', 'J', ry, rh, 1.0, '#000000');
+          textIn('H', 'I', ry, rh, gpvItems[i], { size: 16, weight: '400', padX: 4 });
+          const pv = checks[`gpv_${i}`] || 'na';
+          textIn('J', 'J', ry, rh, symText(pv), { size: 19, weight: '700', color: symColor(pv), padX: 2 });
+        } else {
+          const ti = i - 6;
+          box('I', 'I', ry, rh, 1.0, '#000000');
+          box('J', 'J', ry, rh, 1.0, '#000000');
+          textIn('I', 'I', ry, rh, txItems[ti], { size: 16, weight: '400', padX: 4 });
+          const tv = checks[`tx_${ti}`] || 'na';
+          textIn('J', 'J', ry, rh, symText(tv), { size: 19, weight: '700', color: symColor(tv), padX: 2 });
+        }
+
+        // Col 4: 적산전력량계지침 10칸 (rows 0..4, 번호 없이 빈칸)
+        if (i < 5) {
+          box('K', 'K', ry, rh, 1.0, '#000000');
+          box('L', 'N', ry, rh, 1.0, '#000000');
+          box('O', 'O', ry, rh, 1.0, '#000000');
+          box('P', 'Q', ry, rh, 1.0, '#000000');
+          textIn('L', 'N', ry, rh, meters[i + 1] || '', { size: 14, weight: '400', align: 'right', padX: 6 });
+          textIn('P', 'Q', ry, rh, meters[i + 6] || '', { size: 14, weight: '400', align: 'right', padX: 6 });
+        }
+      }
+
+      // Col 4: 측정개소 1곳 헤더 (row 5) + A/B/C/N (rows 6..9)
+      const mhY = bodyStartY + 5 * rh;
+      box('K', 'L', mhY, rh, 1.1, '#000000');
+      box('M', 'N', mhY, rh, 1.1, '#000000');
+      box('O', 'P', mhY, rh, 1.1, '#000000');
+      box('Q', 'Q', mhY, rh, 1.1, '#000000');
+      textIn('K', 'L', mhY, rh, '구 분', { size: 14.5, weight: '700', padX: 2 });
+      textIn('M', 'N', mhY, rh, '전압(V)', { size: 14, weight: '700', padX: 2 });
+      textIn('O', 'P', mhY, rh, '전류(A)', { size: 14, weight: '700', padX: 2 });
+      textIn('Q', 'Q', mhY, rh, '누설(mA)', { size: 12.5, weight: '700', padX: 2 });
+
+      const measures = Array.isArray(l.measures) && l.measures.length ? l.measures : emptyMeasures();
+      const mp = measures[0] || { name: '', leak: '', rows: {} };
+      const my = bodyStartY + 6 * rh;
+      const phases = ['A', 'B', 'C', 'N'];
+      box('K', 'K', my, 4 * rh, 1.0, '#000000');
+      textIn('K', 'K', my, 4 * rh, mp.name ? `측정개소 :\n${mp.name}` : '측정개소 :', { size: 13.5, weight: '500', padX: 3 });
+      box('Q', 'Q', my, 4 * rh, 1.0, '#000000');
+      if (mp.leak) textIn('Q', 'Q', my, 4 * rh, mp.leak, { size: 14, weight: '500', padX: 3 });
+      phases.forEach((ph, pi) => {
+        const ry = my + pi * rh;
+        box('L', 'L', ry, rh, 1.0, '#000000');
+        box('M', 'N', ry, rh, 1.0, '#000000');
+        box('O', 'P', ry, rh, 1.0, '#000000');
+        textIn('L', 'L', ry, rh, ph, { size: 15, weight: '500', padX: 2 });
+        const rdata = (mp.rows && mp.rows[ph]) || {};
+        if (rdata.v) textIn('M', 'N', ry, rh, rdata.v, { size: 14, weight: '400', padX: 3 });
+        if (rdata.a) textIn('O', 'P', ry, rh, rdata.a, { size: 14, weight: '400', padX: 3 });
+      });
+
+      // 역률(%) (rows 10..12, 3행) / 최대전력(kW) (rows 13..15, 3행)
+      const gm = l.genMetrics || {};
+      box('K', 'L', bodyStartY + 10 * rh, 3 * rh, 1.1, '#000000');
+      box('M', 'Q', bodyStartY + 10 * rh, 3 * rh, 1.1, '#000000');
+      textIn('K', 'L', bodyStartY + 10 * rh, 3 * rh, '역률(%)', { size: 16, weight: '500', padX: 3 });
+      textIn('M', 'Q', bodyStartY + 10 * rh, 3 * rh, gm.pf ? `${gm.pf} %` : '', { size: 20, weight: '600' });
+
+      box('K', 'L', bodyStartY + 13 * rh, 3 * rh, 1.1, '#000000');
+      box('M', 'Q', bodyStartY + 13 * rh, 3 * rh, 1.1, '#000000');
+      textIn('K', 'L', bodyStartY + 13 * rh, 3 * rh, '최대전력\n(kW)', { size: 15, weight: '500', padX: 3 });
+      textIn('M', 'Q', bodyStartY + 13 * rh, 3 * rh, gm.maxKw ? `${gm.maxKw} kW` : '', { size: 20, weight: '600' });
+
+      y = bodyStartY + 16 * rh;
+      outerFrame(tblTop, y);
+
+      ctx.strokeStyle = '#000000'; ctx.lineWidth = 2.0;
+      [x2('D'), x2('G'), x2('J')].forEach(vx => {
+        ctx.beginPath(); ctx.moveTo(vx, tblTop); ctx.lineTo(vx, y); ctx.stroke();
+      });
+
+      // Row 27: 판정 기준 (Excel 11pt left)
+      textIn('B', 'Q', y, 36, '※ 점검결과의 판정은 ○(적합), ×(부적합) /(해당 없음)으로 표시한다.', { size: 15, weight: '400', align: 'left', padX: 4 });
+      y += 38;
+
+      // Rows 28–32: 전기안전교육 (Excel 12pt)
+      const eduTop = y;
+      const eduH = 34;
+      box('B', 'B', y, eduH * 5, 1.2, '#000000');
+      textIn('B', 'B', y, eduH * 5, '전\n기\n안\n전\n교\n육', { size: 15, weight: '600', padX: 2 });
+      box('C', 'Q', y, eduH * 5, 1.2, '#000000');
+      SAFETY_EDU.forEach((line, i) => {
+        textIn('C', 'Q', y + i * eduH, eduH, line, { size: 14.5, weight: '400', align: 'left', padX: 10 });
+      });
+      y += eduH * 5;
+      outerFrame(eduTop, y);
+
+      // Rows 33–41: 점검결과 및 소견 (Excel 14pt bold)
+      const noteTop = y;
+      const noteRowH = 48;
+      box('B', 'Q', y, noteRowH, 1.2, '#000000');
+      textIn('B', 'Q', y, noteRowH, '  점검결과 및 소견', { size: 18, weight: '700', align: 'left', padX: 10 });
+      y += noteRowH;
+      const noteTotalH = noteRowH * 8;
+      for (let i = 0; i < 8; i++) box('B', 'Q', y + i * noteRowH, noteRowH, 1.0, '#000000');
+      const noteLines = [];
+      String(l.note || '').split('\n').forEach(p => {
+        for (let k = 0; k < p.length; k += 54) noteLines.push(p.slice(k, k + 54));
+      });
+      noteLines.slice(0, 8).forEach((ln, i) => {
+        textIn('B', 'Q', y + i * noteRowH, noteRowH, ln, { size: 16, weight: '400', align: 'left', padX: 12 });
+      });
+      y += noteTotalH;
+      outerFrame(noteTop, y);
+    } else {
+      // === EXACT SOLAR EXCEL LAYOUT (Rows 8–44) ===
+      const tblTop = y;
+      const hH = 38;
+      box('B', 'B', y, hH, 1.2, '#000000');
+      box('C', 'C', y, hH, 1.2, '#000000');
+      box('D', 'E', y, hH, 1.2, '#000000');
+      box('F', 'O', y, hH, 1.2, '#000000');
+      box('P', 'Q', y, hH, 1.2, '#000000');
+      textIn('B', 'B', y, hH, 'No', { size: 17, weight: '700' });
+      textIn('C', 'C', y, hH, '항목', { size: 17, weight: '700' });
+      textIn('D', 'E', y, hH, '소분류', { size: 17, weight: '700' });
+      textIn('F', 'O', y, hH, '점검사항', { size: 17, weight: '700' });
+      textIn('P', 'Q', y, hH, '점검 결과', { size: 16, weight: '700' });
+      y += hH;
+
+      const srh = 42;
+      const gTitles = ['태양\n전지', '지지물', '전선로', '전력변환\n장치 및\n보호장치', '주변환경', '기타'];
+      SOLAR_GROUPS.forEach((g, gi) => {
+        const gh = g.items.length * srh;
+        box('B', 'B', y, gh, 1.1, '#000000');
+        box('C', 'C', y, gh, 1.1, '#000000');
+        textIn('B', 'B', y, gh, String(gi + 1), { size: 17, weight: '500' });
+        textIn('C', 'C', y, gh, gTitles[gi], { size: 16, weight: '500', padX: 3 });
+        g.items.forEach((it, idx) => {
+          const ry = y + idx * srh;
+          box('D', 'E', ry, srh, 1.0, '#000000');
+          box('F', 'O', ry, srh, 1.0, '#000000');
+          box('P', 'Q', ry, srh, 1.0, '#000000');
+          textIn('D', 'E', ry, srh, it.label, { size: 15, weight: '500', padX: 4 });
+          textIn('F', 'O', ry, srh, it.desc, { size: 14.5, weight: '400', align: 'center', padX: 8 });
+          const v = checks[it.key] || 'ok';
+          textIn('P', 'Q', ry, srh, symText(v), { size: 20, weight: '700', color: symColor(v), padX: 2 });
+        });
+        y += gh;
+      });
+      outerFrame(tblTop, y);
+
+      // Row 30: 판정 기준 (Excel 11pt left)
+      textIn('B', 'Q', y, 36, '※ 점검결과의 판정은 ○(적합), ×(부적합), /(해당 없음)으로 표시한다.', { size: 15, weight: '400', align: 'left', padX: 4 });
+      y += 38;
+
+      // Rows 31–33: 발전량 및 출력 계측 (Excel 11pt)
+      const metTop = y;
+      const sm = l.solarMetrics || {};
+      const mh = 50;
+      box('B', 'D', y, mh, 1.1, '#000000'); box('E', 'H', y, mh, 1.1, '#000000');
+      box('I', 'I', y, mh, 1.1, '#000000'); box('J', 'Q', y, mh, 1.1, '#000000');
+      textIn('B', 'D', y, mh, '현재 발전량', { size: 15.5, weight: '500' });
+      textIn('E', 'H', y, mh, `${sm.nowKw || ''}   KW`, { size: 16, weight: '500', align: 'right', padX: 12 });
+      textIn('I', 'I', y, mh, '출력 전압', { size: 15.5, weight: '500' });
+      textIn('J', 'Q', y, mh, `${sm.outV || ''}   [V]`, { size: 16, weight: '500', align: 'right', padX: 14 });
+      y += mh;
+
+      box('B', 'D', y, mh, 1.1, '#000000'); box('E', 'H', y, mh, 1.1, '#000000');
+      box('I', 'I', y, mh, 1.1, '#000000'); box('J', 'Q', y, mh, 1.1, '#000000');
+      textIn('B', 'D', y, mh, '금일 발전량', { size: 15.5, weight: '500' });
+      textIn('E', 'H', y, mh, `${sm.dayKwh || ''}   KWh`, { size: 16, weight: '500', align: 'right', padX: 12 });
+      textIn('I', 'I', y, mh, '출력 전류', { size: 15.5, weight: '500' });
+      textIn('J', 'Q', y, mh, `${sm.outA || ''}   [A]`, { size: 16, weight: '500', align: 'right', padX: 14 });
+      y += mh;
+
+      box('B', 'D', y, mh, 1.1, '#000000'); box('E', 'H', y, mh, 1.1, '#000000');
+      box('I', 'I', y, mh, 1.1, '#000000'); box('J', 'M', y, mh, 1.1, '#000000'); box('N', 'Q', y, mh, 1.1, '#000000');
+      textIn('B', 'D', y, mh, '누적 발전량', { size: 15.5, weight: '500' });
+      textIn('E', 'H', y, mh, `${sm.totalMwh || ''}   MWh`, { size: 16, weight: '500', align: 'right', padX: 12 });
+      y += mh;
+      outerFrame(metTop, y);
+
+      // Rows 34–38: 점검결과 및 소견
+      const noteTop = y;
+      const nh = 50;
+      box('B', 'Q', y, nh, 1.2, '#000000');
+      textIn('B', 'Q', y, nh, '  점검결과 및 소견', { size: 18, weight: '700', align: 'left', padX: 10 });
+      y += nh;
+      const nTotalH = nh * 4;
+      for (let i = 0; i < 4; i++) box('B', 'Q', y + i * nh, nh, 1.0, '#000000');
+      const noteLines = [];
+      String(l.note || '').split('\n').forEach(p => {
+        for (let k = 0; k < p.length; k += 54) noteLines.push(p.slice(k, k + 54));
+      });
+      noteLines.slice(0, 4).forEach((ln, i) => {
+        textIn('B', 'Q', y + i * nh, nh, ln, { size: 16, weight: '400', align: 'left', padX: 12 });
+      });
+      y += nTotalH;
+      outerFrame(noteTop, y);
+    }
+
+    // === LEGAL & SIGNATURES (Excel B42:K45 / L42:Q45) ===
+    const sigRowH = 60;
+    const legalH = sigRowH * 2;
+    textIn('B', 'K', y, legalH,
+      '＊전기사업법 제 73조, 동 시행규칙 제 44조2항에 의한 직무를 수행하고 기록하였습니다.\n' +
+      '＊전기설비의 유지관리가 전기사업법 제 67조, 동 시행령 제 43조에 의한 전기설비기술\n' +
+      '   기준에 적합한지 점검하였습니다.',
+      { size: 13.5, weight: '400', align: 'left', padX: 6 }
+    );
+
+    const [confImg, inspImg] = await Promise.all([loadImg(l.sigConfirmer), loadImg(l.sigInspector)]);
+
+    const sigTop = y;
+    box('L', 'M', y, sigRowH, 1.2, '#000000');
+    box('N', 'Q', y, sigRowH, 1.2, '#000000');
+    textIn('L', 'M', y, sigRowH, '확인자', { size: 18, weight: '500' });
+    if (l.confirmer) textIn('N', 'Q', y, sigRowH, l.confirmer, { size: 18, weight: '600', align: 'left', padX: 14 });
+    textIn('N', 'Q', y, sigRowH, '(인)', { size: 17, weight: '500', align: 'right', padX: 14 });
+    if (confImg) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.drawImage(confImg, x2('Q') - 108, y + 6, 98, sigRowH - 12);
+      ctx.restore();
+    }
+
+    box('L', 'M', y + sigRowH, sigRowH, 1.2, '#000000');
+    box('N', 'Q', y + sigRowH, sigRowH, 1.2, '#000000');
+    textIn('L', 'M', y + sigRowH, sigRowH, '점검자', { size: 18, weight: '500' });
+    textIn('N', 'Q', y + sigRowH, sigRowH, l.worker || '조무중', { size: 18, weight: '600', align: 'left', padX: 14 });
+    textIn('N', 'Q', y + sigRowH, sigRowH, '(인)', { size: 17, weight: '500', align: 'right', padX: 14 });
+    if (inspImg) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.drawImage(inspImg, x2('Q') - 108, y + sigRowH + 6, 98, sigRowH - 12);
+      ctx.restore();
+    }
+
+    ctx.strokeStyle = '#000000'; ctx.lineWidth = 2.6;
+    ctx.strokeRect(x1('L'), sigTop, x2('Q') - x1('L'), legalH);
+
+    y += legalH + 20;
+
+    // Company Footer (Excel 18pt Bold / 14pt Bold)
+    textIn('B', 'Q', y, 36, '(주)전기안전관리컨설팅', { size: 28, weight: '700' });
+    y += 38;
+    textIn('B', 'Q', y, 26, '☏ 063) 451-9050   FAX : 063) 451-9052', { size: 20, weight: '700', color: '#000000' });
+
+    return c.toDataURL('image/png');
+  }
+
+  async function openLogDetail(logId) {
+    const l = readJSON(`log:${logId}`, null);
+    if (!l) return;
+    const site = siteById(l.siteId) || {};
+    const phone = (site.phone || '').replace(/[^0-9+]/g, '');
+    const email = (site.email || '').trim();
+    const isSolar = l.formType === 'solar';
+    const groups = groupsForMode(l.formType);
+    const bad = hasBadCheck(l.checks);
+
+    const shareBody = buildShareText(l);
+    const smsHref = `sms:${phone}?body=${encodeURIComponent(shareBody)}`;
+    const mailHref = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`[점검결과] ${l.siteName} ${l.date} ${isSolar ? '태양광' : '전기설비'} 점검기록표`)}&body=${encodeURIComponent(shareBody)}`;
+
+    const groupsHtml = groups.map(g => `
+      <div class="group-box">
+        <div class="group-title" style="margin-bottom:6px;">${esc(g.title)}</div>
+        ${g.items.map(it => {
+          const v = (l.checks || {})[it.key] || 'ok';
+          const cls = v === 'bad' ? 'bad' : v === 'na' ? 'gray' : 'ok';
+          return `<div class="detail-row"><span class="detail-label">${esc(it.label)}</span><span class="pill ${cls}">${resultSym(v)} ${resultTxt(v)}</span></div>`;
+        }).join('')}
+      </div>`).join('');
+
+    const photos = (l.photos || []).map(src => `<div class="photo-box"><img src="${src}" alt="현장 사진"></div>`).join('');
+
+    document.getElementById('logDetailBody').innerHTML = `
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:12px;">
+        <div>
+          <div style="font-size:18px; font-weight:700;">${esc(l.siteName)}</div>
+          <div style="font-size:13px; color:var(--quiet);">${esc(l.date)} · ${esc(l.type)} · ${isSolar ? '태양광' : '일반'}</div>
+        </div>
+        <span class="pill ${bad ? 'bad' : 'ok'}">${bad ? '부적합 있음' : '전체 적합'}</span>
+      </div>
+
+      <!-- 담당자 · 나에게 발송 버튼 -->
+      <div class="group-box" style="margin-bottom:14px;">
+        <div class="group-title" style="margin-bottom:8px;">점검결과 보내기 (담당자 · 나에게)</div>
+        <div class="share-grid" style="margin-top:0;">
+          <a class="btn ok sm" href="${smsHref}">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>
+            <span>문자로 보내기</span>
+          </a>
+          <a class="btn accent sm" href="${mailHref}">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-mail"></use></svg>
+            <span>메일로 보내기</span>
+          </a>
+        </div>
+        <div style="margin-top:8px;">
+          <a id="kakaoShareBtn" class="btn sm full" style="background:#FEE500; color:#191919; font-weight:700;" download="${esc(l.date)}_${esc(l.siteName)}_점검기록표.png" href="#">
+            <span>💬 카톡 공유 (나에게 · 담당자)</span>
+          </a>
+        </div>
+        <a id="pngShareBtn" class="btn key sm full" style="margin-top:8px;" download="${esc(l.date)}_${esc(l.siteName)}_점검기록표.png" href="#">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+          <span>A4 초고화질(300 DPI) 이미지 저장 · 인쇄</span>
+        </a>
+        <div style="font-size:11.5px; color:var(--quiet); margin-top:6px; line-height:1.4;">
+          ‘카톡 공유’를 누르면 공유 창이 열려요. 거기서 <b>카카오톡 → 나와의 채팅</b>(또는 담당자)을 고르시면 점검기록표 이미지가 바로 전송됩니다.
+        </div>
+        <details style="margin-top:8px;">
+          <summary style="font-size:12px; color:var(--quiet); cursor:pointer;">점검 요약 텍스트 보기 (길게 눌러 복사)</summary>
+          <div style="margin-top:6px; padding:10px; background:var(--surface); border-radius:8px; font-size:12.5px; line-height:1.5; white-space:pre-wrap; user-select:text; -webkit-user-select:text;">${esc(shareBody)}</div>
+        </details>
+      </div>
+
+      <div class="group-box" style="margin-bottom:14px;">
+        <div class="group-title" style="margin-bottom:8px;">인쇄용 서식 미리보기 (엑셀 동일 틀)</div>
+        <div id="pngPreviewWrap" style="background:#FFFFFF; border-radius:10px; overflow:hidden; padding:4px;">
+          <div style="text-align:center; padding:20px; color:#6B7078; font-size:13px;">서식 이미지를 만드는 중...</div>
+        </div>
+      </div>
+
+      ${groupsHtml}
+
+      ${l.note ? `<div class="group-box"><div class="group-title" style="margin-bottom:6px;">점검결과 및 소견</div><div style="font-size:14px; white-space:pre-wrap;">${esc(l.note)}</div></div>` : ''}
+      ${photos ? `<div class="field-label">현장 사진</div><div class="photo-grid" style="margin-bottom:12px;">${photos}</div>` : ''}
+
+      <div class="sig-grid" style="margin-bottom:12px;">
+        <div class="sig-card" style="cursor:default;">
+          <div class="sig-card-label">확인자 (${esc(l.confirmer || '담당자')})</div>
+          <div class="sig-preview">${l.sigConfirmer ? `<img src="${l.sigConfirmer}" alt="확인자 서명">` : '미서명'}</div>
+        </div>
+        <div class="sig-card" style="cursor:default;">
+          <div class="sig-card-label">점검자 (${esc(l.worker || '조무중')})</div>
+          <div class="sig-preview">${l.sigInspector ? `<img src="${l.sigInspector}" alt="점검자 서명">` : '미서명'}</div>
+        </div>
+      </div>
+
+      ${!isSolar ? `<div class="legal-box" style="margin-bottom:12px;"><strong>전기안전교육</strong><br>${SAFETY_EDU.join('<br>')}</div>` : ''}
+
+      <div id="logDelConfirm" class="confirm-box hidden">
+        <div>이 점검 기록을 삭제할까요?</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn sm subtle" type="button" id="logCancelDelBtn" style="flex:1;">취소</button>
+          <button class="btn sm bad" type="button" data-confirm-del-log="${esc(l.id)}" style="flex:1;">삭제 확정</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('logDetailFoot').innerHTML = `
+      <button class="btn bad" type="button" id="logAskDelBtn" style="flex:1;">삭제</button>
+      <button class="btn key" type="button" data-close="logDetailSheet" style="flex:2;">닫기</button>
+    `;
+
+    openSheet('logDetailSheet');
+
+    // Generate downloadable PNG report asynchronously
+    renderReportPng(l).then(url => {
+      const btn = document.getElementById('pngShareBtn');
+      if (btn) btn.href = url;
+      const kBtn = document.getElementById('kakaoShareBtn');
+      if (kBtn) kBtn.href = url;
+      const prev = document.getElementById('pngPreviewWrap');
+      if (prev) prev.innerHTML = `<img src="${url}" alt="인쇄용 점검기록표 미리보기" style="width:100%; height:auto; display:block; border-radius:6px;">`;
+    });
+  }
+
+  function resizeImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 800;
+          let w = img.width, h = img.height;
+          if (w > max || h > max) {
+            if (w >= h) { h = Math.round(h * max / w); w = max; }
+            else { w = Math.round(w * max / h); h = max; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', 0.72));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  let curSiteBiz = null;
+  let curSiteAppoint = null;
+
+  function renderSiteDocPreviews() {
+    const bEl = document.getElementById('siteBizPreview');
+    const aEl = document.getElementById('siteAppointPreview');
+    if (bEl) bEl.innerHTML = curSiteBiz
+      ? `<div style="position:relative;"><img src="${curSiteBiz}" alt="사업자등록증" style="width:100%;height:74px;object-fit:cover;border-radius:6px;display:block;"><button type="button" id="delSiteBizBtn" style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,0.6);color:#fff;font-size:12px;">×</button></div>`
+      : `<div style="height:74px;border-radius:6px;border:1px dashed var(--line);display:grid;place-items:center;font-size:11px;color:var(--quiet);">미첨부</div>`;
+    if (aEl) aEl.innerHTML = curSiteAppoint
+      ? `<div style="position:relative;"><img src="${curSiteAppoint}" alt="선임신고필증" style="width:100%;height:74px;object-fit:cover;border-radius:6px;display:block;"><button type="button" id="delSiteAppointBtn" style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,0.6);color:#fff;font-size:12px;">×</button></div>`
+      : `<div style="height:74px;border-radius:6px;border:1px dashed var(--line);display:grid;place-items:center;font-size:11px;color:var(--quiet);">미첨부</div>`;
+  }
+
+  function openSiteSheet(site = null) {
+    document.getElementById('siteSheetTitle').textContent = site ? '수용가 수정' : '수용가 등록';
+    document.getElementById('siteEditId').value = site ? site.id : '';
+    state.siteFormMode = site && site.formType === 'solar' ? 'solar' : 'general';
+    document.querySelectorAll('[data-site-form]').forEach(b => b.classList.toggle('active', b.dataset.siteForm === state.siteFormMode));
+    document.getElementById('siteName').value = site ? site.name : '';
+    document.getElementById('siteAddr').value = site ? site.addr : '';
+    document.getElementById('siteManager').value = site ? site.manager : '';
+    document.getElementById('sitePhone').value = site ? site.phone : '';
+    document.getElementById('siteEmail').value = site ? (site.email || '') : '';
+    document.getElementById('siteVoltage').value = site ? (site.voltage || '') : '';
+    document.getElementById('siteCap').value = site ? (site.capacity || '') : '';
+    document.getElementById('siteCycle').value = site ? (site.cycle || '1') : '1';
+    document.getElementById('siteContractTxt').value = site ? (site.contracts || '수전설비') : '수전설비';
+    document.getElementById('siteMemo').value = site ? (site.memo || '') : '';
+    curSiteBiz = site ? (site.docBiz || null) : null;
+    curSiteAppoint = site ? (site.docAppoint || null) : null;
+    renderSiteDocPreviews();
+    document.getElementById('siteDeleteArea').classList.toggle('hidden', !site);
+    document.getElementById('siteDelConfirm').classList.add('hidden');
+    openSheet('siteSheet');
+  }
+
+  function openSchedSheet(date) {
+    const sites = getSites();
+    if (!sites.length) { toast('먼저 수용가를 등록해 주세요'); switchTab('sites'); openSiteSheet(); return; }
+    populateSiteSelect('schedSite', sites[0].id);
+    document.getElementById('schedDate').value = date || todayStr();
+    document.getElementById('schedType').value = '일상점검';
+    document.getElementById('schedMemo').value = '';
+    openSheet('schedSheet');
+  }
+
+  // Event bindings
+  document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+  document.getElementById('topAddBtn').addEventListener('click', () => openInspectSheet());
+  document.getElementById('heroCalBtn').addEventListener('click', () => switchTab('calendar'));
+  document.getElementById('addSchedHomeBtn').addEventListener('click', () => openSchedSheet(todayStr()));
+  document.getElementById('addSchedCalBtn').addEventListener('click', () => openSchedSheet(state.selectedDate));
+  document.getElementById('addSiteBtn').addEventListener('click', () => openSiteSheet());
+
+  document.getElementById('inspSite').addEventListener('change', e => {
+    const s = siteById(e.target.value);
+    if (s) applySiteDefaultsToForm(s);
+  });
+
+  document.getElementById('meterGrid10').addEventListener('input', e => {
+    const idx = e.target.dataset.meter;
+    if (idx) state.draftMeters[idx] = e.target.value;
+  });
+
+  document.getElementById('measurePointsWrap').addEventListener('input', e => {
+    const idx = e.target.dataset.mpIdx;
+    if (idx === undefined) return;
+    const i = Number(idx);
+    if (!state.draftMeasures[i]) return;
+    const field = e.target.dataset.mpField;
+    const ph = e.target.dataset.mpPhase;
+    const col = e.target.dataset.mpCol;
+    if (field) {
+      state.draftMeasures[i][field] = e.target.value;
+    } else if (ph && col) {
+      if (!state.draftMeasures[i].rows[ph]) state.draftMeasures[i].rows[ph] = { v: '', a: '' };
+      state.draftMeasures[i].rows[ph][col] = e.target.value;
+    }
+  });
+
+  document.getElementById('calPrevBtn').addEventListener('click', () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar(); });
+  document.getElementById('calNextBtn').addEventListener('click', () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar(); });
+  document.getElementById('siteSearch').addEventListener('input', e => { state.siteQuery = e.target.value; renderSites(); });
+
+  document.getElementById('siteFilterRow').addEventListener('click', e => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    state.siteFilter = chip.dataset.sfilter;
+    document.querySelectorAll('#siteFilterRow .chip').forEach(c => c.classList.toggle('active', c === chip));
+    renderSites();
+  });
+
+  document.getElementById('logFilterRow').addEventListener('click', e => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    state.logFilter = chip.dataset.filter;
+    document.querySelectorAll('#logFilterRow .chip').forEach(c => c.classList.toggle('active', c === chip));
+    renderLogs();
+  });
+
+  document.getElementById('inspPhotoInput').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    for (const f of files.slice(0, Math.max(0, 3 - state.draftPhotos.length))) {
+      try { state.draftPhotos.push(await resizeImage(f)); } catch { toast('사진을 불러오지 못했어요'); }
+    }
+    e.target.value = '';
+    renderPhotoPreview();
+  });
+
+  document.getElementById('saveInspBtn').addEventListener('click', () => {
+    const siteId = document.getElementById('inspSite').value;
+    const site = siteById(siteId);
+    if (!site) { toast('수용가를 선택해 주세요'); return; }
+    const worker = document.getElementById('inspWorker').value.trim() || '조무중';
+    localStorage.setItem('last_worker', worker);
+
+    const groups = groupsForMode(state.formMode);
+    const checks = {};
+    groups.forEach(g => g.items.forEach(it => { checks[it.key] = state.draftChecks[it.key] || 'ok'; }));
+
+    const log = {
+      id: uid('log'),
+      formType: state.formMode,
+      siteId,
+      siteName: site.name,
+      date: document.getElementById('inspDate').value || todayStr(),
+      type: document.getElementById('inspType').value,
+      voltage: document.getElementById('inspVoltage').value.trim(),
+      capacity: document.getElementById('inspCap').value.trim(),
+      contracts: [...state.contracts],
+      worker,
+      confirmer: document.getElementById('inspConfirmer').value.trim(),
+      checks,
+      meters: { ...state.draftMeters },
+      measures: JSON.parse(JSON.stringify(state.draftMeasures || emptyMeasures())),
+      genMetrics: { pf: document.getElementById('gPowerFactor').value.trim(), maxKw: document.getElementById('gMaxPower').value.trim() },
+      solarMetrics: {
+        nowKw: document.getElementById('sNowKw').value.trim(),
+        dayKwh: document.getElementById('sDayKwh').value.trim(),
+        totalMwh: document.getElementById('sTotalMwh').value.trim(),
+        outV: document.getElementById('sOutV').value.trim(),
+        outA: document.getElementById('sOutA').value.trim()
+      },
+      note: document.getElementById('inspNote').value.trim(),
+      photos: state.draftPhotos.slice(0, 3),
+      sigConfirmer: state.sigConfirmer,
+      sigInspector: state.sigInspector,
+      createdAt: Date.now()
+    };
+    saveLog(log);
+
+    const schedId = document.getElementById('inspSchedId').value;
+    if (schedId) {
+      const s = readJSON(`sched:${schedId}`, null);
+      if (s) { s.status = 'done'; s.logId = log.id; saveSchedule(s); }
+    }
+
+    closeSheet('inspectSheet');
+    renderAll();
+    toast('저장 완료! 바로 담당자에게 보낼 수 있어요');
+    openLogDetail(log.id);
+  });
+
+  document.getElementById('saveSiteBtn').addEventListener('click', () => {
+    const name = document.getElementById('siteName').value.trim();
+    if (!name) { toast('수용가명을 입력해 주세요'); return; }
+    const editId = document.getElementById('siteEditId').value;
+    saveSite({
+      id: editId || uid('site'),
+      formType: state.siteFormMode,
+      name,
+      addr: document.getElementById('siteAddr').value.trim(),
+      manager: document.getElementById('siteManager').value.trim(),
+      phone: document.getElementById('sitePhone').value.trim(),
+      email: document.getElementById('siteEmail').value.trim(),
+      voltage: document.getElementById('siteVoltage').value.trim(),
+      capacity: document.getElementById('siteCap').value.trim(),
+      contracts: document.getElementById('siteContractTxt').value,
+      cycle: document.getElementById('siteCycle').value,
+      docBiz: curSiteBiz,
+      docAppoint: curSiteAppoint,
+      memo: document.getElementById('siteMemo').value.trim()
+    });
+    closeSheet('siteSheet');
+    renderAll();
+    toast(editId ? '수용가 정보가 수정되었어요' : '수용가가 등록되었어요');
+  });
+
+  document.getElementById('siteAskDelBtn').addEventListener('click', () => document.getElementById('siteDelConfirm').classList.remove('hidden'));
+  document.getElementById('siteCancelDelBtn').addEventListener('click', () => document.getElementById('siteDelConfirm').classList.add('hidden'));
+  document.getElementById('siteConfirmDelBtn').addEventListener('click', () => {
+    const id = document.getElementById('siteEditId').value;
+    if (id) deleteSite(id);
+    closeSheet('siteSheet'); renderAll(); toast('수용가가 삭제되었어요');
+  });
+
+  document.getElementById('saveSchedBtn').addEventListener('click', () => {
+    const siteId = document.getElementById('schedSite').value;
+    if (!siteId) { toast('수용가를 선택해 주세요'); return; }
+    saveSchedule({ id: uid('sched'), siteId, date: document.getElementById('schedDate').value || todayStr(), type: document.getElementById('schedType').value, memo: document.getElementById('schedMemo').value.trim(), status: 'pending' });
+    closeSheet('schedSheet'); renderAll(); toast('점검 일정이 등록되었어요');
+  });
+
+  document.getElementById('saveEduPhrasesBtn').addEventListener('click', () => {
+    const lines = document.getElementById('eduPhrasesTextarea').value.split('\n').map(s => s.trim()).filter(Boolean);
+    if (lines.length < 2) { toast('최소 2개 이상의 문구를 입력해 주세요'); return; }
+    writeJSON('custom_edu_phrases', lines);
+    closeSheet('eduPhrasesSheet');
+    toast(`내 문구 ${lines.length}개가 저장됐어요`);
+  });
+
+  document.getElementById('resetEduPhrasesBtn').addEventListener('click', () => {
+    localStorage.removeItem('custom_edu_phrases');
+    document.getElementById('eduPhrasesTextarea').value = EDU_ONE_LINERS.slice(0, 20).join('\n');
+    toast('기본 문구 20개로 복원했어요');
+  });
+
+  async function handleSiteDocFile(e, target) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      const data = await resizeImage(f);
+      if (target === 'biz') { curSiteBiz = data; toast('사업자등록증 사진이 첨부됐어요'); }
+      else { curSiteAppoint = data; toast('선임신고필증 사진이 첨부됐어요'); }
+      renderSiteDocPreviews();
+    } catch { toast('사진을 불러오지 못했어요'); }
+    e.target.value = '';
+  }
+
+  document.getElementById('siteBizInput').addEventListener('change', e => handleSiteDocFile(e, 'biz'));
+  document.getElementById('siteBizCamInput').addEventListener('change', e => handleSiteDocFile(e, 'biz'));
+  document.getElementById('siteAppointInput').addEventListener('change', e => handleSiteDocFile(e, 'appoint'));
+  document.getElementById('siteAppointCamInput').addEventListener('change', e => handleSiteDocFile(e, 'appoint'));
+
+  // Global delegated clicks
+  document.addEventListener('click', e => {
+    const closeBtn = e.target.closest('[data-close]');
+    if (closeBtn) { closeSheet(closeBtn.dataset.close); return; }
+    if (e.target.classList.contains('overlay')) { e.target.classList.remove('open'); return; }
+
+    const modeBtn = e.target.closest('[data-form-mode]');
+    if (modeBtn) { setFormMode(modeBtn.dataset.formMode); return; }
+
+    if (e.target.closest('#autoEduNoteBtn')) {
+      document.getElementById('inspNote').value = buildAutoNote(state.formMode);
+      toast('내 문구 중 랜덤 2~3개 + 적합 소견을 넣었어요');
+      return;
+    }
+
+    if (e.target.closest('#editEduPhrasesBtn')) {
+      document.getElementById('eduPhrasesTextarea').value = getEduPhrases().join('\n');
+      openSheet('eduPhrasesSheet');
+      return;
+    }
+
+    if (e.target.closest('#delSiteBizBtn')) {
+      curSiteBiz = null; renderSiteDocPreviews(); return;
+    }
+    if (e.target.closest('#delSiteAppointBtn')) {
+      curSiteAppoint = null; renderSiteDocPreviews(); return;
+    }
+
+    const npBtn = e.target.closest('[data-note-preset]');
+    if (npBtn) {
+      const presets = NOTE_PRESETS[state.formMode] || NOTE_PRESETS.general;
+      const p = presets[Number(npBtn.dataset.notePreset)];
+      if (p) {
+        document.getElementById('inspNote').value = p.text;
+        toast(`'${p.label}' 소견을 넣었어요`);
+      }
+      return;
+    }
+
+    const sfBtn = e.target.closest('[data-site-form]');
+    if (sfBtn) {
+      state.siteFormMode = sfBtn.dataset.siteForm;
+      document.querySelectorAll('[data-site-form]').forEach(b => b.classList.toggle('active', b === sfBtn));
+      return;
+    }
+
+    const cChip = e.target.closest('[data-contract]');
+    if (cChip) {
+      const k = cChip.dataset.contract;
+      if (state.contracts.includes(k)) state.contracts = state.contracts.filter(x => x !== k);
+      else state.contracts.push(k);
+      renderContractChips();
+      return;
+    }
+
+    const gOk = e.target.closest('[data-group-ok]');
+    if (gOk) {
+      const grp = groupsForMode(state.formMode).find(g => g.id === gOk.dataset.groupOk);
+      if (grp) { grp.items.forEach(it => { state.draftChecks[it.key] = 'ok'; }); renderCheckGroups(); }
+      return;
+    }
+
+    const chkBtn = e.target.closest('[data-chk-key]');
+    if (chkBtn) {
+      state.draftChecks[chkBtn.dataset.chkKey] = chkBtn.dataset.chkVal;
+      renderCheckGroups();
+      return;
+    }
+
+    const sigOpen = e.target.closest('[data-open-sig]');
+    if (sigOpen) { openSigSheet(sigOpen.dataset.openSig); return; }
+
+    const calCell = e.target.closest('[data-cal-date]');
+    if (calCell) { state.selectedDate = calCell.dataset.calDate; renderCalendar(); return; }
+
+    const delPhoto = e.target.closest('[data-del-photo]');
+    if (delPhoto) { state.draftPhotos.splice(Number(delPhoto.dataset.delPhoto), 1); renderPhotoPreview(); return; }
+
+    if (e.target.closest('#logAskDelBtn')) { document.getElementById('logDelConfirm').classList.remove('hidden'); return; }
+    if (e.target.closest('#logCancelDelBtn')) { document.getElementById('logDelConfirm').classList.add('hidden'); return; }
+    const confDelLog = e.target.closest('[data-confirm-del-log]');
+    if (confDelLog) { deleteLog(confDelLog.dataset.confirmDelLog); closeSheet('logDetailSheet'); renderAll(); toast('점검 기록이 삭제되었어요'); return; }
+
+    const act = e.target.closest('[data-action]');
+    if (!act) return;
+    const action = act.dataset.action;
+    if (action === 'start-inspect') {
+      openInspectSheet({ schedId: act.dataset.sched || '', siteId: act.dataset.site || '', date: act.dataset.date || todayStr(), type: act.dataset.type || '일상점검' });
+    } else if (action === 'edit-site') {
+      const s = siteById(act.dataset.id); if (s) openSiteSheet(s);
+    } else if (action === 'del-sched') {
+      deleteSchedule(act.dataset.id); renderAll(); toast('일정이 삭제되었어요');
+    } else if (action === 'view-log') {
+      openLogDetail(act.dataset.id);
+    } else if (action === 'view-sched-log') {
+      const s = readJSON(`sched:${act.dataset.id}`, null);
+      if (s && s.logId) openLogDetail(s.logId);
+    }
+  });
+
+  seedIfEmpty();
+  renderAll();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+})();
+</script>
+</body>
+</html>
