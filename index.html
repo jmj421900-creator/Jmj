@@ -2363,14 +2363,14 @@ input:focus, select:focus, textarea:focus {
       <div class="group-box" style="margin-bottom:14px;">
         <div class="group-title" style="margin-bottom:8px;">점검결과 보내기 (고화질 PDF · 이미지 첨부)</div>
         <div class="share-grid" style="margin-top:0;">
-          <button type="button" id="smsFileBtn" class="btn ok sm">
+          <a id="smsFileBtn" class="btn ok sm" href="${smsHref}">
             <svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>
             <span>문자로 보내기</span>
-          </button>
-          <button type="button" id="mailFileBtn" class="btn accent sm">
+          </a>
+          <a id="mailFileBtn" class="btn accent sm" href="${mailHref}">
             <svg class="glyph" aria-hidden="true"><use href="#glyph-mail"></use></svg>
             <span>메일로 보내기</span>
-          </button>
+          </a>
         </div>
         <div style="margin-top:8px;">
           <button type="button" id="kakaoShareBtn" class="btn sm full" style="background:#FEE500; color:#191919; font-weight:700;">
@@ -2489,33 +2489,33 @@ input:focus, select:focus, textarea:focus {
     }
 
     const smsBtn = document.getElementById('smsFileBtn');
-    if (smsBtn) smsBtn.onclick = async () => {
-      try {
-        toast('A4 PDF 저장 후 담당자 문자창을 열게요...');
-        const { pdfBlob } = await ensureFiles();
+    if (smsBtn) smsBtn.addEventListener('click', () => {
+      if (currentPdfUrl) {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(pdfBlob);
+        a.href = currentPdfUrl;
         a.download = `${baseName}.pdf`;
         document.body.appendChild(a);
         a.click();
         a.remove();
-      } catch {}
-      setTimeout(() => { window.location.href = smsHref; }, 450);
-    };
+        toast('A4 PDF를 저장했어요. 문자창 + → 파일에서 첨부해 주세요');
+      } else if (!phone) {
+        toast('수용가 정보에 담당자 전화번호가 비어 있어요');
+      }
+    });
     const mailBtn = document.getElementById('mailFileBtn');
-    if (mailBtn) mailBtn.onclick = async () => {
-      try {
-        toast('A4 PDF 저장 후 담당자 메일창을 열게요...');
-        const { pdfBlob } = await ensureFiles();
+    if (mailBtn) mailBtn.addEventListener('click', () => {
+      if (currentPdfUrl) {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(pdfBlob);
+        a.href = currentPdfUrl;
         a.download = `${baseName}.pdf`;
         document.body.appendChild(a);
         a.click();
         a.remove();
-      } catch {}
-      setTimeout(() => { window.location.href = mailHref; }, 450);
-    };
+        toast('A4 PDF를 저장했어요. 메일창에서 첨부해 주세요');
+      } else if (!email) {
+        toast('수용가 정보에 담당자 이메일이 비어 있어요');
+      }
+    });
     const kBtn = document.getElementById('kakaoShareBtn');
     if (kBtn) kBtn.onclick = () => shareGenerated('png', null);
 
