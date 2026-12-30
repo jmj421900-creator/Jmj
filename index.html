@@ -2335,7 +2335,8 @@ input:focus, select:focus, textarea:focus {
     const bad = hasBadCheck(l.checks);
 
     const shareBody = buildShareText(l);
-    const smsHref = `sms:${phone}?body=${encodeURIComponent(shareBody)}`;
+    const shortSmsBody = `[전기안전점검] ${l.siteName} (${l.date}) 점검 완료했습니다. (${bad ? '부적합 있음' : '전체 적합'}) - ${getCompanySettings().name}`;
+    const smsHref = phone ? `sms:${phone}?body=${encodeURIComponent(shortSmsBody)}` : `sms:?body=${encodeURIComponent(shortSmsBody)}`;
     const mailHref = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`[점검결과] ${l.siteName} ${l.date} ${isSolar ? '태양광' : '전기설비'} 점검기록표`)}&body=${encodeURIComponent(shareBody)}`;
 
     const groupsHtml = groups.map(g => `
@@ -2388,7 +2389,7 @@ input:focus, select:focus, textarea:focus {
           </a>
         </div>
         <div style="font-size:11.5px; color:var(--quiet); margin-top:7px; line-height:1.45;">
-          <b>문자로 보내기 · 메일로 보내기</b>를 누르면 <b>300 DPI A4 PDF</b>가 자동 저장되고 <b>담당자 번호 · 이메일</b>로 바로 이동합니다. 문자·메일창에서 파일 첨부만 눌러 방금 저장된 PDF를 붙여 주세요!
+          <b>문자로 보내기</b>는 <b>담당자 번호 문자창</b>을 바로 엽니다. 고화질 <b>A4 PDF · 이미지</b>는 아래 버튼으로 저장·공유해 주세요!
         </div>
         <div style="display:flex; gap:10px; margin-top:8px; font-size:11.5px;">
           <a href="${smsHref}" style="color:var(--quiet); text-decoration:underline;">글자만 문자로 보내기</a>
@@ -2489,31 +2490,17 @@ input:focus, select:focus, textarea:focus {
     }
 
     const smsBtn = document.getElementById('smsFileBtn');
-    if (smsBtn) smsBtn.addEventListener('click', () => {
-      if (currentPdfUrl) {
-        const a = document.createElement('a');
-        a.href = currentPdfUrl;
-        a.download = `${baseName}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        toast('A4 PDF를 저장했어요. 문자창 + → 파일에서 첨부해 주세요');
-      } else if (!phone) {
-        toast('수용가 정보에 담당자 전화번호가 비어 있어요');
+    if (smsBtn) smsBtn.addEventListener('click', e => {
+      if (!phone) {
+        e.preventDefault();
+        toast('수용가 수정에서 담당자 전화번호를 먼저 입력해 주세요');
       }
     });
     const mailBtn = document.getElementById('mailFileBtn');
-    if (mailBtn) mailBtn.addEventListener('click', () => {
-      if (currentPdfUrl) {
-        const a = document.createElement('a');
-        a.href = currentPdfUrl;
-        a.download = `${baseName}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        toast('A4 PDF를 저장했어요. 메일창에서 첨부해 주세요');
-      } else if (!email) {
-        toast('수용가 정보에 담당자 이메일이 비어 있어요');
+    if (mailBtn) mailBtn.addEventListener('click', e => {
+      if (!email) {
+        e.preventDefault();
+        toast('수용가 수정에서 담당자 이메일을 먼저 입력해 주세요');
       }
     });
     const kBtn = document.getElementById('kakaoShareBtn');
