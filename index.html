@@ -2361,28 +2361,38 @@ input:focus, select:focus, textarea:focus {
 
       <!-- 담당자 · 나에게 발송 버튼 -->
       <div class="group-box" style="margin-bottom:14px;">
-        <div class="group-title" style="margin-bottom:8px;">점검결과 보내기 (담당자 · 나에게)</div>
+        <div class="group-title" style="margin-bottom:8px;">점검결과 보내기 (고화질 PDF · 이미지 첨부)</div>
         <div class="share-grid" style="margin-top:0;">
-          <a class="btn ok sm" href="${smsHref}">
+          <button type="button" id="smsFileBtn" class="btn ok sm">
             <svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>
             <span>문자로 보내기</span>
-          </a>
-          <a class="btn accent sm" href="${mailHref}">
+          </button>
+          <button type="button" id="mailFileBtn" class="btn accent sm">
             <svg class="glyph" aria-hidden="true"><use href="#glyph-mail"></use></svg>
             <span>메일로 보내기</span>
-          </a>
+          </button>
         </div>
         <div style="margin-top:8px;">
-          <a id="kakaoShareBtn" class="btn sm full" style="background:#FEE500; color:#191919; font-weight:700;" download="${esc(l.date)}_${esc(l.siteName)}_점검기록표.png" href="#">
-            <span>💬 카톡 공유 (나에게 · 담당자)</span>
+          <button type="button" id="kakaoShareBtn" class="btn sm full" style="background:#FEE500; color:#191919; font-weight:700;">
+            <span>💬 카톡 · 이미지로 바로 공유 (300 DPI)</span>
+          </button>
+        </div>
+        <div class="share-grid" style="margin-top:8px;">
+          <a id="pdfDownloadBtn" class="btn key sm" download="${esc(l.date)}_${esc(l.siteName)}_점검기록표.pdf" href="#">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+            <span>A4 PDF 저장</span>
+          </a>
+          <a id="pngShareBtn" class="btn subtle sm" download="${esc(l.date)}_${esc(l.siteName)}_점검기록표.png" href="#">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+            <span>PNG 저장</span>
           </a>
         </div>
-        <a id="pngShareBtn" class="btn key sm full" style="margin-top:8px;" download="${esc(l.date)}_${esc(l.siteName)}_점검기록표.png" href="#">
-          <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
-          <span>A4 초고화질(300 DPI) 이미지 저장 · 인쇄</span>
-        </a>
-        <div style="font-size:11.5px; color:var(--quiet); margin-top:6px; line-height:1.4;">
-          ‘카톡 공유’를 누르면 공유 창이 열려요. 거기서 <b>카카오톡 → 나와의 채팅</b>(또는 담당자)을 고르시면 점검기록표 이미지가 바로 전송됩니다.
+        <div style="font-size:11.5px; color:var(--quiet); margin-top:7px; line-height:1.45;">
+          버튼을 누르면 <b>300 DPI A4 PDF/이미지 파일</b>이 첨부된 공유 창이 열립니다. 거기서 <b>메시지 · Gmail · 네이버메일 · 카카오톡</b>을 고르시면 고화질 파일 그대로 전송됩니다.
+        </div>
+        <div style="display:flex; gap:10px; margin-top:8px; font-size:11.5px;">
+          <a href="${smsHref}" style="color:var(--quiet); text-decoration:underline;">글자만 문자로 보내기</a>
+          <a href="${mailHref}" style="color:var(--quiet); text-decoration:underline;">글자만 메일로 보내기</a>
         </div>
         <details style="margin-top:8px;">
           <summary style="font-size:12px; color:var(--quiet); cursor:pointer;">점검 요약 텍스트 보기 (길게 눌러 복사)</summary>
@@ -2431,14 +2441,134 @@ input:focus, select:focus, textarea:focus {
 
     openSheet('logDetailSheet');
 
-    // Generate downloadable PNG report asynchronously
-    renderReportPng(l).then(url => {
+    // Generate downloadable PNG & A4 PDF report asynchronously
+    let currentPngUrl = null;
+    let currentPdfBlob = null;
+    let currentPdfUrl = null;
+    const baseName = `${l.date}_${l.siteName}_점검기록표`;
+
+    async function ensureFiles() {
+      if (!currentPngUrl) currentPngUrl = await renderReportPng(l);
+      if (!currentPdfBlob) currentPdfBlob = await pngDataUrlToA4PdfBlob(currentPngUrl);
+      if (!currentPdfUrl) currentPdfUrl = URL.createObjectURL(currentPdfBlob);
+      return { pngUrl: currentPngUrl, pdfBlob: currentPdfBlob, pdfUrl: currentPdfUrl };
+    }
+
+    async function shareGenerated(kind, fallbackHref) {
+      try {
+        toast('고화질 파일 준비 중...');
+        const { pngUrl, pdfBlob } = await ensureFiles();
+        let file;
+        if (kind === 'pdf') {
+          file = new File([pdfBlob], `${baseName}.pdf`, { type: 'application/pdf' });
+        } else {
+          const pngBlob = await (await fetch(pngUrl)).blob();
+          file = new File([pngBlob], `${baseName}.png`, { type: 'image/png' });
+        }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `${l.siteName} 전기안전점검기록표 (${l.date})`,
+            text: shareBody
+          });
+          return;
+        }
+        // Fallback: save file directly + open app link if provided
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file);
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast('기기 공유창이 파일 첨부를 지원하지 않아 파일을 먼저 저장했어요');
+        if (fallbackHref) setTimeout(() => { window.location.href = fallbackHref; }, 450);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        toast('파일 공유를 열지 못했어요. 아래 저장 버튼을 이용해 주세요');
+      }
+    }
+
+    const smsBtn = document.getElementById('smsFileBtn');
+    if (smsBtn) smsBtn.onclick = () => shareGenerated('pdf', smsHref);
+    const mailBtn = document.getElementById('mailFileBtn');
+    if (mailBtn) mailBtn.onclick = () => shareGenerated('pdf', mailHref);
+    const kBtn = document.getElementById('kakaoShareBtn');
+    if (kBtn) kBtn.onclick = () => shareGenerated('png', null);
+
+    renderReportPng(l).then(async url => {
+      currentPngUrl = url;
       const btn = document.getElementById('pngShareBtn');
       if (btn) btn.href = url;
-      const kBtn = document.getElementById('kakaoShareBtn');
-      if (kBtn) kBtn.href = url;
       const prev = document.getElementById('pngPreviewWrap');
       if (prev) prev.innerHTML = `<img src="${url}" alt="인쇄용 점검기록표 미리보기" style="width:100%; height:auto; display:block; border-radius:6px;">`;
+      try {
+        currentPdfBlob = await pngDataUrlToA4PdfBlob(url);
+        currentPdfUrl = URL.createObjectURL(currentPdfBlob);
+        const pdfBtn = document.getElementById('pdfDownloadBtn');
+        if (pdfBtn) pdfBtn.href = currentPdfUrl;
+      } catch {}
+    });
+  }
+
+  // Convert high-res PNG DataURL into a single-page A4 PDF Blob (pure JS, offline-ready)
+  function pngDataUrlToA4PdfBlob(pngDataUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w = img.naturalWidth || 2480;
+          const h = img.naturalHeight || 3508;
+          const cv = document.createElement('canvas');
+          cv.width = w;
+          cv.height = h;
+          const ctx = cv.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const jpgDataUrl = cv.toDataURL('image/jpeg', 0.93);
+          const b64 = jpgDataUrl.split(',')[1];
+          const binStr = atob(b64);
+          const imgBytes = new Uint8Array(binStr.length);
+          for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+
+          // A4 size in PDF points (72 pt/in)
+          const pageW = 595.28;
+          const pageH = 841.89;
+          const enc = s => new TextEncoder().encode(s);
+          const parts = [];
+          const offsets = [0];
+          let pos = 0;
+          const push = u8 => { parts.push(u8); pos += u8.length; };
+          const obj = (num, contentArr) => {
+            offsets[num] = pos;
+            push(enc(`${num} 0 obj\n`));
+            contentArr.forEach(item => push(typeof item === 'string' ? enc(item) : item));
+            push(enc('\nendobj\n'));
+          };
+
+          push(enc('%PDF-1.4\n'));
+          push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+          obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+          obj(2, ['<< /Type /Pages /Kids [3 0 R] /Count 1 >>']);
+          obj(3, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`]);
+          obj(4, [`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`, imgBytes, '\nendstream']);
+          const stream = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`;
+          obj(5, [`<< /Length ${stream.length} >>\nstream\n${stream}endstream`]);
+
+          const xrefStart = pos;
+          push(enc(`xref\n0 6\n0000000000 65535 f \n`));
+          for (let i = 1; i <= 5; i++) {
+            push(enc(String(offsets[i]).padStart(10, '0') + ' 00000 n \n'));
+          }
+          push(enc(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`));
+
+          resolve(new Blob(parts, { type: 'application/pdf' }));
+        } catch (err) {
+          reject(err);
+        }
+      };
+      img.onerror = reject;
+      img.src = pngDataUrl;
     });
   }
 
