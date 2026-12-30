@@ -955,6 +955,13 @@ input:focus, select:focus, textarea:focus {
         </div>
       </div>
       <div class="field">
+        <label class="field-label" for="siteLastInspDate">전기검사 받은 일자 (정기검사)</label>
+        <input class="input" type="date" id="siteLastInspDate">
+        <div style="font-size:11.5px; color:var(--quiet); margin-top:4px; line-height:1.4;">
+          입력하면 <b>일반 수용가 3년 · 태양광 4년</b> 주기로 다음 정기검사 일정이 달력에 자동 등록됩니다.
+        </div>
+      </div>
+      <div class="field">
         <div class="field-label">서류 사진 첨부 (사업자등록증 · 선임신고필증)</div>
         <div style="font-size:12px; color:var(--quiet); margin-bottom:8px; line-height:1.45;">
           사진을 찍거나 올려 보관할 수 있어요. 정보 자동 입력은 아래 버튼을 눌러 채팅으로 요청하시거나 사진을 보내 주시면 바로 채워 드릴게요.
@@ -1303,6 +1310,36 @@ input:focus, select:focus, textarea:focus {
     writeJSON('schedules_index', readJSON('schedules_index', []).filter(x => x !== id));
     localStorage.removeItem(`sched:${id}`);
   }
+  function calcNextRegInspDate(lastDate, formType) {
+    if (!lastDate || !/^\d{4}-\d{2}-\d{2}$/.test(lastDate)) return '';
+    const years = formType === 'solar' ? 4 : 3;
+    const [y, m, d] = lastDate.split('-').map(Number);
+    const targetY = y + years;
+    const maxDay = new Date(targetY, m, 0).getDate();
+    const targetD = Math.min(d, maxDay);
+    return `${targetY}-${String(m).padStart(2, '0')}-${String(targetD).padStart(2, '0')}`;
+  }
+  function syncRegInspSchedule(site) {
+    getSchedules().forEach(s => {
+      if (s.siteId === site.id && s.autoRegInsp && s.status !== 'done') {
+        deleteSchedule(s.id);
+      }
+    });
+    if (!site.lastInspDate) return '';
+    const nextDate = calcNextRegInspDate(site.lastInspDate, site.formType);
+    if (!nextDate) return '';
+    const years = site.formType === 'solar' ? 4 : 3;
+    saveSchedule({
+      id: uid('sched'),
+      siteId: site.id,
+      date: nextDate,
+      type: '정기검사',
+      memo: `[자동] 직전 검사일 ${site.lastInspDate} (${years}년 주기)`,
+      status: 'pending',
+      autoRegInsp: true
+    });
+    return nextDate;
+  }
 
   function getLogs() {
     return readJSON('logs_index', []).map(id => readJSON(`log:${id}`, null)).filter(Boolean)
@@ -1460,6 +1497,7 @@ input:focus, select:focus, textarea:focus {
                   <span>${esc(s.manager || '담당자 미입력')}${s.capacity ? ` · ${esc(s.capacity)}kW` : ''} · 월 ${esc(s.cycle || '1')}회</span>
                 </div>
                 ${s.email ? `<div class="item-meta-line"><svg class="glyph" aria-hidden="true"><use href="#glyph-mail"></use></svg><span>${esc(s.email)}</span></div>` : ''}
+                ${s.lastInspDate ? `<div class="item-meta-line" style="color:var(--accent); font-weight:600;"><svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg><span>다음 정기검사 ${esc(calcNextRegInspDate(s.lastInspDate, s.formType))} (${s.formType === 'solar' ? '4년' : '3년'} 주기)</span></div>` : ''}
               </div>
             </div>
             <div class="pills">
@@ -2457,6 +2495,7 @@ input:focus, select:focus, textarea:focus {
     document.getElementById('siteCap').value = site ? (site.capacity || '') : '';
     document.getElementById('siteCycle').value = site ? (site.cycle || '1') : '1';
     document.getElementById('siteContractTxt').value = site ? (site.contracts || '수전설비') : '수전설비';
+    document.getElementById('siteLastInspDate').value = site ? (site.lastInspDate || '') : '';
     document.getElementById('siteMemo').value = site ? (site.memo || '') : '';
     curSiteBiz = site ? (site.docBiz || null) : null;
     curSiteAppoint = site ? (site.docAppoint || null) : null;
@@ -2657,7 +2696,7 @@ input:focus, select:focus, textarea:focus {
     const name = document.getElementById('siteName').value.trim();
     if (!name) { toast('수용가명을 입력해 주세요'); return; }
     const editId = document.getElementById('siteEditId').value;
-    saveSite({
+    const siteObj = {
       id: editId || uid('site'),
       formType: state.siteFormMode,
       name,
@@ -2669,20 +2708,30 @@ input:focus, select:focus, textarea:focus {
       capacity: document.getElementById('siteCap').value.trim(),
       contracts: document.getElementById('siteContractTxt').value,
       cycle: document.getElementById('siteCycle').value,
+      lastInspDate: document.getElementById('siteLastInspDate').value.trim(),
       docBiz: curSiteBiz,
       docAppoint: curSiteAppoint,
       memo: document.getElementById('siteMemo').value.trim()
-    });
+    };
+    saveSite(siteObj);
+    const nextReg = syncRegInspSchedule(siteObj);
     closeSheet('siteSheet');
     renderAll();
-    toast(editId ? '수용가 정보가 수정되었어요' : '수용가가 등록되었어요');
+    if (nextReg) {
+      toast(`${editId ? '수정' : '등록'} 완료! 다음 정기검사(${nextReg}) 자동 등록`);
+    } else {
+      toast(editId ? '수용가 정보가 수정되었어요' : '수용가가 등록되었어요');
+    }
   });
 
   document.getElementById('siteAskDelBtn').addEventListener('click', () => document.getElementById('siteDelConfirm').classList.remove('hidden'));
   document.getElementById('siteCancelDelBtn').addEventListener('click', () => document.getElementById('siteDelConfirm').classList.add('hidden'));
   document.getElementById('siteConfirmDelBtn').addEventListener('click', () => {
     const id = document.getElementById('siteEditId').value;
-    if (id) deleteSite(id);
+    if (id) {
+      getSchedules().forEach(s => { if (s.siteId === id && s.autoRegInsp && s.status !== 'done') deleteSchedule(s.id); });
+      deleteSite(id);
+    }
     closeSheet('siteSheet'); renderAll(); toast('수용가가 삭제되었어요');
   });
 
