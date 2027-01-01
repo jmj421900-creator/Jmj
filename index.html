@@ -281,6 +281,7 @@ input:focus, select:focus, textarea:focus {
   background: var(--accent-bg); color: var(--accent);
 }
 .pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.draft { background: #FEF3C7; color: #92400E; }
 .pill.warn { background: var(--warn-bg); color: var(--warn); }
 .pill.bad { background: var(--bad-bg); color: var(--bad); }
 .pill.solar { background: var(--solar-bg); color: var(--solar); }
@@ -383,6 +384,17 @@ input:focus, select:focus, textarea:focus {
 .mode-switch {
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
   background: var(--fill); border-radius: 14px; padding: 4px; margin-bottom: 14px;
+}
+.bulk-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px; margin-bottom: 14px;
+}
+.bulk-dates {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+}
+.bulk-date-chip {
+  font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border); color: var(--text);
 }
 .mode-btn {
   min-height: 44px; border-radius: 10px; font-size: 14px; font-weight: 700;
@@ -725,6 +737,7 @@ input:focus, select:focus, textarea:focus {
     </div>
     <div class="sheet-body">
       <input type="hidden" id="inspSchedId">
+      <input type="hidden" id="inspEditId">
 
       <!-- 양식 선택: 일반 수용가 / 태양광 설비 -->
       <div class="mode-switch">
@@ -738,12 +751,66 @@ input:focus, select:focus, textarea:focus {
         </button>
       </div>
 
+      <!-- 작성 방식: 1건 작성 / 기간 일괄 생성(초안) -->
+      <div class="mode-switch" id="writeModeSwitch" style="margin-top:-6px;">
+        <button class="mode-btn active" type="button" data-write-mode="single">
+          <span>1건 작성 (일일 점검)</span>
+        </button>
+        <button class="mode-btn" type="button" data-write-mode="bulk">
+          <span>기간 일괄 생성 (초안)</span>
+        </button>
+      </div>
+
+      <div id="bulkOptionsArea" class="bulk-box hidden">
+        <div class="group-title" style="margin-bottom:8px;">기간 · 월 점검 횟수 설정</div>
+        <div class="row-2">
+          <div class="field" style="margin-bottom:8px;">
+            <label class="field-label" for="bulkStartDate">시작일</label>
+            <input class="input" style="background:var(--card);" type="date" id="bulkStartDate">
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label class="field-label" for="bulkEndDate">종료일</label>
+            <input class="input" style="background:var(--card);" type="date" id="bulkEndDate">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field" style="margin-bottom:8px;">
+            <label class="field-label" for="bulkMonthlyCount">월 점검 횟수</label>
+            <select class="select" style="background:var(--card);" id="bulkMonthlyCount">
+              <option value="1">월 1회</option>
+              <option value="2">월 2회</option>
+              <option value="3">월 3회</option>
+              <option value="4">월 4회</option>
+              <option value="5">월 5회</option>
+              <option value="6">월 6회</option>
+              <option value="8">월 8회</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label class="field-label" for="bulkMeasureMode">측정값 칸 처리</label>
+            <select class="select" style="background:var(--card);" id="bulkMeasureMode">
+              <option value="blank">빈칸 (현장 실측 입력)</option>
+              <option value="copy">입력값 그대로 참고 복사</option>
+            </select>
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-top:2px; cursor:pointer;">
+          <input type="checkbox" id="bulkVaryNote" checked>
+          <span>회차별 점검 소견 문구 자동 다르게 넣기</span>
+        </label>
+        <div style="font-size:11.5px; color:var(--quiet); margin-top:6px; line-height:1.45;">
+          생성된 일지는 <b>초안 · 실측확인</b> 표시로 저장됩니다. 실제 측정값·전류값은 임의로 바뀌지 않으니 현장에서 열어 수정 후 확정해 주세요.
+        </div>
+        <div style="font-size:12px; font-weight:700; margin-top:8px;" id="bulkDateSummary">생성 예정 날짜</div>
+        <div class="bulk-dates" id="bulkDatePreview"></div>
+      </div>
+
       <div class="field">
         <label class="field-label" for="inspSite">수용가</label>
         <select class="select" id="inspSite"></select>
       </div>
 
-      <div class="row-2">
+      <div class="row-2" id="singleDateRow">
         <div class="field">
           <label class="field-label" for="inspDate">점검일자</label>
           <input class="input" type="date" id="inspDate">
@@ -1635,6 +1702,7 @@ input:focus, select:focus, textarea:focus {
             </div>
           </div>
           <div class="pills">
+            ${l.isDraft ? `<span class="pill draft">초안</span>` : ''}
             <span class="pill ${isSolar ? 'solar' : 'gray'}">${isSolar ? '태양광' : '일반'}</span>
             <span class="pill ${bad ? 'bad' : 'ok'}">${bad ? '부적합' : '적합'}</span>
           </div>
@@ -1895,31 +1963,154 @@ input:focus, select:focus, textarea:focus {
     if (prevLog) toast(`직전 점검기록(${prevLog.date}) 값을 불러왔어요`);
   }
 
+  function calcBulkDates(startStr, endStr, monthlyCount) {
+    if (!startStr || !endStr || startStr > endStr) return [];
+    const cnt = Math.max(1, Math.min(10, parseInt(monthlyCount, 10) || 1));
+    const [sy, sm] = startStr.split('-').map(Number);
+    const [ey, em] = endStr.split('-').map(Number);
+    const result = [];
+    let y = sy, m = sm;
+    let guard = 0;
+    while ((y < ey || (y === ey && m <= em)) && guard++ < 36) {
+      const mStartStr = `${y}-${String(m).padStart(2, '0')}-01`;
+      const lastDay = new Date(y, m, 0).getDate();
+      const mEndStr = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+      const rStart = startStr > mStartStr ? startStr : mStartStr;
+      const rEnd = endStr < mEndStr ? endStr : mEndStr;
+      const d1 = parseInt(rStart.split('-')[2], 10);
+      const d2 = parseInt(rEnd.split('-')[2], 10);
+      const weekdays = [];
+      const alldays = [];
+      for (let d = d1; d <= d2; d++) {
+        const dt = new Date(y, m - 1, d);
+        const s = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        alldays.push(s);
+        const dow = dt.getDay();
+        if (dow !== 0 && dow !== 6) weekdays.push(s);
+      }
+      const pool = weekdays.length >= cnt ? weekdays : alldays;
+      const take = Math.min(cnt, pool.length);
+      if (take === 1) {
+        result.push(pool[Math.floor((pool.length - 1) / 2)]);
+      } else {
+        const used = new Set();
+        for (let i = 0; i < take; i++) {
+          let idx = Math.round((i * (pool.length - 1)) / (take - 1));
+          while (used.has(idx) && idx < pool.length - 1) idx++;
+          while (used.has(idx) && idx > 0) idx--;
+          used.add(idx);
+          result.push(pool[idx]);
+        }
+      }
+      m++;
+      if (m > 12) { m = 1; y++; }
+    }
+    return result.sort();
+  }
+
+  function setWriteMode(mode) {
+    state.writeMode = mode === 'bulk' ? 'bulk' : 'single';
+    document.querySelectorAll('#writeModeSwitch [data-write-mode]').forEach(b => {
+      b.classList.toggle('active', b.dataset.writeMode === state.writeMode);
+    });
+    const isBulk = state.writeMode === 'bulk';
+    document.getElementById('bulkOptionsArea').classList.toggle('hidden', !isBulk);
+    document.getElementById('inspDate').disabled = isBulk;
+    updateBulkPreview();
+  }
+
+  function updateBulkPreview() {
+    const editId = document.getElementById('inspEditId').value;
+    const saveBtn = document.getElementById('saveInspBtn');
+    if (editId) {
+      saveBtn.textContent = '수정 완료 · 확정 저장';
+      return;
+    }
+    if (state.writeMode !== 'bulk') {
+      saveBtn.textContent = '점검 완료 · 저장';
+      return;
+    }
+    const startStr = document.getElementById('bulkStartDate').value;
+    const endStr = document.getElementById('bulkEndDate').value;
+    const cnt = document.getElementById('bulkMonthlyCount').value;
+    const dates = calcBulkDates(startStr, endStr, cnt);
+    document.getElementById('bulkDateSummary').textContent = dates.length
+      ? `생성 예정 날짜 (${dates.length}건 · 주말 제외 균등 배분)`
+      : '시작일과 종료일을 올바르게 입력해 주세요';
+    document.getElementById('bulkDatePreview').innerHTML = dates.slice(0, 60).map(d => `<span class="bulk-date-chip">${d}</span>`).join('')
+      + (dates.length > 60 ? `<span class="bulk-date-chip">외 ${dates.length - 60}건</span>` : '');
+    saveBtn.textContent = dates.length ? `${dates.length}건 초안 일괄 생성` : '기간을 선택해 주세요';
+  }
+
   function openInspectSheet(opts = {}) {
     const sites = getSites();
     if (!sites.length) { toast('먼저 수용가를 등록해 주세요'); switchTab('sites'); openSiteSheet(); return; }
-    const site = siteById(opts.siteId) || sites[0];
-    document.getElementById('inspSchedId').value = opts.schedId || '';
+    const editLog = opts.editLog || null;
+    const site = siteById(editLog ? editLog.siteId : opts.siteId) || sites[0];
+    document.getElementById('inspSchedId').value = editLog ? '' : (opts.schedId || '');
+    document.getElementById('inspEditId').value = editLog ? editLog.id : '';
+    document.getElementById('inspectTitle').textContent = editLog ? '점검기록표 수정 · 실측 보완' : '점검기록표 작성';
+    document.getElementById('writeModeSwitch').classList.toggle('hidden', !!editLog);
+
     populateSiteSelect('inspSite', site.id);
     const cs = getCompanySettings();
-    document.getElementById('inspDate').value = opts.date || todayStr();
-    document.getElementById('inspType').value = opts.type || '일상점검';
-    document.getElementById('inspWorker').value = cs.worker || localStorage.getItem('last_worker') || '조무중';
-    document.getElementById('inspNote').value = buildAutoNote(site.formType === 'solar' ? 'solar' : 'general');
-    ['gPowerFactor', 'gMaxPower', 'sNowKw', 'sDayKwh', 'sTotalMwh', 'sOutV', 'sOutA'].forEach(id => {
-      document.getElementById(id).value = '';
-    });
-    state.draftChecks = {};
-    state.draftMeters = {};
-    state.draftMeasures = emptyMeasures();
-    state.draftPhotos = [];
-    state.showAllMeters = false;
-    state.sigConfirmer = '';
-    state.sigInspector = localStorage.getItem('default_inspector_sig') || '';
+    const baseDate = editLog ? editLog.date : (opts.date || todayStr());
+    document.getElementById('inspDate').value = baseDate;
+    document.getElementById('inspType').value = editLog ? (editLog.type || '일상점검') : (opts.type || '일상점검');
+    document.getElementById('inspWorker').value = editLog ? (editLog.worker || '조무중') : (cs.worker || localStorage.getItem('last_worker') || '조무중');
+
+    // 기본 기간: 현재 날짜가 속한 달의 1일 ~ 말일
+    const [by, bm] = baseDate.split('-').map(Number);
+    const lastD = new Date(by, bm, 0).getDate();
+    document.getElementById('bulkStartDate').value = `${by}-${String(bm).padStart(2, '0')}-01`;
+    document.getElementById('bulkEndDate').value = `${by}-${String(bm).padStart(2, '0')}-${String(lastD).padStart(2, '0')}`;
+    document.getElementById('bulkMonthlyCount').value = String(site.cycle || '1');
+
+    if (editLog) {
+      state.formMode = editLog.formType || 'general';
+      state.contracts = Array.isArray(editLog.contracts) ? [...editLog.contracts] : [];
+      state.draftChecks = { ...(editLog.checks || {}) };
+      state.draftMeters = { ...(editLog.meters || {}) };
+      state.draftMeasures = JSON.parse(JSON.stringify(editLog.measures || emptyMeasures()));
+      state.draftPhotos = Array.isArray(editLog.photos) ? [...editLog.photos] : [];
+      state.sigConfirmer = editLog.sigConfirmer || '';
+      state.sigInspector = editLog.sigInspector || localStorage.getItem('default_inspector_sig') || '';
+      document.getElementById('inspVoltage').value = editLog.voltage || '';
+      document.getElementById('inspCap').value = editLog.capacity || '';
+      document.getElementById('inspConfirmer').value = editLog.confirmer || '';
+      document.getElementById('inspNote').value = editLog.note || '';
+      document.getElementById('gPowerFactor').value = (editLog.genMetrics && editLog.genMetrics.pf) || '';
+      document.getElementById('gMaxPower').value = (editLog.genMetrics && editLog.genMetrics.maxKw) || '';
+      document.getElementById('sNowKw').value = (editLog.solarMetrics && editLog.solarMetrics.nowKw) || '';
+      document.getElementById('sDayKwh').value = (editLog.solarMetrics && editLog.solarMetrics.dayKwh) || '';
+      document.getElementById('sTotalMwh').value = (editLog.solarMetrics && editLog.solarMetrics.totalMwh) || '';
+      document.getElementById('sOutV').value = (editLog.solarMetrics && editLog.solarMetrics.outV) || '';
+      document.getElementById('sOutA').value = (editLog.solarMetrics && editLog.solarMetrics.outA) || '';
+      document.querySelectorAll('[data-form-mode]').forEach(b => b.classList.toggle('active', b.dataset.formMode === state.formMode));
+      document.getElementById('generalFormArea').classList.toggle('hidden', state.formMode === 'solar');
+      document.getElementById('solarFormArea').classList.toggle('hidden', state.formMode !== 'solar');
+      renderContractChips();
+      renderCheckGroups();
+      renderMeasures();
+      renderNotePresetRow();
+    } else {
+      document.getElementById('inspNote').value = buildAutoNote(site.formType === 'solar' ? 'solar' : 'general');
+      ['gPowerFactor', 'gMaxPower', 'sNowKw', 'sDayKwh', 'sTotalMwh', 'sOutV', 'sOutA'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      state.draftChecks = {};
+      state.draftMeters = {};
+      state.draftMeasures = emptyMeasures();
+      state.draftPhotos = [];
+      state.showAllMeters = false;
+      state.sigConfirmer = '';
+      state.sigInspector = localStorage.getItem('default_inspector_sig') || '';
+      applySiteDefaultsToForm(site);
+    }
     renderMeters();
     renderPhotoPreview();
     renderSigPreviews();
-    applySiteDefaultsToForm(site);
+    setWriteMode(editLog ? 'single' : (opts.writeMode || 'single'));
     openSheet('inspectSheet');
   }
 
@@ -2514,7 +2705,10 @@ input:focus, select:focus, textarea:focus {
           <div style="font-size:18px; font-weight:700;">${esc(l.siteName)}</div>
           <div style="font-size:13px; color:var(--quiet);">${esc(l.date)} · ${esc(l.type)} · ${isSolar ? '태양광' : '일반'}</div>
         </div>
-        <span class="pill ${bad ? 'bad' : 'ok'}">${bad ? '부적합 있음' : '전체 적합'}</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          ${l.isDraft ? `<span class="pill draft">초안 · 실측확인</span>` : ''}
+          <span class="pill ${bad ? 'bad' : 'ok'}">${bad ? '부적합 있음' : '전체 적합'}</span>
+        </div>
       </div>
 
       <!-- 담당자 · 나에게 발송 버튼 -->
@@ -2594,8 +2788,13 @@ input:focus, select:focus, textarea:focus {
 
     document.getElementById('logDetailFoot').innerHTML = `
       <button class="btn bad" type="button" id="logAskDelBtn" style="flex:1;">삭제</button>
-      <button class="btn key" type="button" data-close="logDetailSheet" style="flex:2;">닫기</button>
+      <button class="btn subtle" type="button" id="logEditBtn" style="flex:1.4;">수정 · 실측 입력</button>
+      <button class="btn key" type="button" data-close="logDetailSheet" style="flex:1.4;">닫기</button>
     `;
+    document.getElementById('logEditBtn').addEventListener('click', () => {
+      closeSheet('logDetailSheet');
+      openInspectSheet({ editLog: l });
+    });
 
     openSheet('logDetailSheet');
 
@@ -2885,7 +3084,11 @@ input:focus, select:focus, textarea:focus {
 
   document.getElementById('inspSite').addEventListener('change', e => {
     const s = siteById(e.target.value);
-    if (s) applySiteDefaultsToForm(s);
+    if (s) {
+      applySiteDefaultsToForm(s);
+      document.getElementById('bulkMonthlyCount').value = String(s.cycle || '1');
+      updateBulkPreview();
+    }
   });
 
   document.getElementById('meterGrid10').addEventListener('input', e => {
@@ -2953,8 +3156,7 @@ input:focus, select:focus, textarea:focus {
     const checks = {};
     groups.forEach(g => g.items.forEach(it => { checks[it.key] = state.draftChecks[it.key] || 'ok'; }));
 
-    const log = {
-      id: uid('log'),
+    const baseLog = {
       formType: state.formMode,
       siteId,
       siteName: site.name,
@@ -2982,6 +3184,61 @@ input:focus, select:focus, textarea:focus {
       sigInspector: state.sigInspector,
       createdAt: Date.now()
     };
+
+    const editId = document.getElementById('inspEditId').value;
+    if (editId) {
+      const updated = { ...baseLog, id: editId, isDraft: false };
+      saveLog(updated);
+      closeSheet('inspectSheet');
+      renderAll();
+      toast('수정 완료 · 확정 저장되었어요');
+      openLogDetail(updated.id);
+      return;
+    }
+
+    if (state.writeMode === 'bulk') {
+      const startStr = document.getElementById('bulkStartDate').value;
+      const endStr = document.getElementById('bulkEndDate').value;
+      const cnt = document.getElementById('bulkMonthlyCount').value;
+      const dates = calcBulkDates(startStr, endStr, cnt);
+      if (!dates.length) { toast('생성할 기간을 올바르게 입력해 주세요'); return; }
+      const varyNote = document.getElementById('bulkVaryNote').checked;
+      const copyMeasures = document.getElementById('bulkMeasureMode').value === 'copy';
+      const usedNotes = new Set();
+      dates.forEach((d, idx) => {
+        let noteText = baseLog.note;
+        if (varyNote) {
+          for (let attempt = 0; attempt < 8; attempt++) {
+            const candidate = buildAutoNote(state.formMode);
+            if (!usedNotes.has(candidate) || attempt === 7) {
+              noteText = candidate;
+              usedNotes.add(candidate);
+              break;
+            }
+          }
+        }
+        const entry = {
+          ...baseLog,
+          id: uid('log'),
+          date: d,
+          isDraft: true,
+          note: noteText,
+          meters: copyMeasures ? { ...baseLog.meters } : {},
+          measures: copyMeasures ? JSON.parse(JSON.stringify(baseLog.measures)) : emptyMeasures(),
+          genMetrics: copyMeasures ? { ...baseLog.genMetrics } : { pf: '', maxKw: '' },
+          solarMetrics: copyMeasures ? { ...baseLog.solarMetrics } : { nowKw: '', dayKwh: '', totalMwh: '', outV: '', outA: '' },
+          sigConfirmer: '',
+          createdAt: Date.now() + idx
+        };
+        saveLog(entry);
+      });
+      closeSheet('inspectSheet');
+      switchTab('logs');
+      toast(`${dates.length}건 초안 생성 완료! 현장에서 열어 실측값을 입력해 주세요`);
+      return;
+    }
+
+    const log = { ...baseLog, id: uid('log'), isDraft: false };
     saveLog(log);
 
     const schedId = document.getElementById('inspSchedId').value;
@@ -2994,6 +3251,13 @@ input:focus, select:focus, textarea:focus {
     renderAll();
     toast('저장 완료! 바로 담당자에게 보낼 수 있어요');
     openLogDetail(log.id);
+  });
+
+  document.querySelectorAll('#writeModeSwitch [data-write-mode]').forEach(btn => {
+    btn.addEventListener('click', () => setWriteMode(btn.dataset.writeMode));
+  });
+  ['bulkStartDate', 'bulkEndDate', 'bulkMonthlyCount'].forEach(id => {
+    document.getElementById(id).addEventListener('change', updateBulkPreview);
   });
 
   document.getElementById('saveSiteBtn').addEventListener('click', () => {
