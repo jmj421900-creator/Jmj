@@ -786,6 +786,15 @@ input:focus, select:focus, textarea:focus {
               <option value="8">월 8회</option>
             </select>
           </div>
+        </div>
+        <div class="row-2">
+          <div class="field" style="margin-bottom:8px;">
+            <label class="field-label" for="bulkStartWeekday">기준 요일 (첫째 주)</label>
+            <select class="select" style="background:var(--card);" id="bulkStartWeekday">
+              <option value="1">첫째 주 월요일</option>
+              <option value="2">첫째 주 화요일</option>
+            </select>
+          </div>
           <div class="field" style="margin-bottom:8px;">
             <label class="field-label" for="bulkMeasureMode">측정값 칸 처리</label>
             <select class="select" style="background:var(--card);" id="bulkMeasureMode">
@@ -793,6 +802,9 @@ input:focus, select:focus, textarea:focus {
               <option value="copy">입력값 그대로 참고 복사</option>
             </select>
           </div>
+        </div>
+        <div style="font-size:11.5px; color:var(--quiet); margin-bottom:6px; line-height:1.45;">
+          배정 기준: 1회(첫째 주) · 2회(첫째·셋째 주) · 3회(약 10일 간격) · 4회(매주) — 주말이면 평일로 자동 조정
         </div>
         <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin-top:2px; cursor:pointer;">
           <input type="checkbox" id="bulkVaryNote" checked>
@@ -1993,44 +2005,87 @@ input:focus, select:focus, textarea:focus {
     if (prevLog) toast(`직전 점검기록(${prevLog.date}) 값을 불러왔어요`);
   }
 
-  function calcBulkDates(startStr, endStr, monthlyCount) {
+  function shiftToWeekday(y, m, day, lastDay) {
+    let d = Math.max(1, Math.min(lastDay, Math.round(day)));
+    const dow = new Date(y, m - 1, d).getDay();
+    if (dow === 6) d = (d + 2 <= lastDay) ? d + 2 : Math.max(1, d - 1);
+    else if (dow === 0) d = (d + 1 <= lastDay) ? d + 1 : Math.max(1, d - 2);
+    return d;
+  }
+
+  function pickUniqueWeekday(usedDays, y, m, targetDay, lastDay) {
+    const primary = shiftToWeekday(y, m, targetDay, lastDay);
+    if (!usedDays.has(primary)) {
+      usedDays.add(primary);
+      return primary;
+    }
+    for (let offset = 1; offset <= lastDay; offset++) {
+      for (const cand of [primary + offset, primary - offset]) {
+        if (cand < 1 || cand > lastDay) continue;
+        const dow = new Date(y, m - 1, cand).getDay();
+        if (dow !== 0 && dow !== 6 && !usedDays.has(cand)) {
+          usedDays.add(cand);
+          return cand;
+        }
+      }
+    }
+    return primary;
+  }
+
+  function fmtDateWithDow(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dows = ['일', '월', '화', '수', '목', '금', '토'];
+    const dow = new Date(y, m - 1, d).getDay();
+    return `${dateStr}(${dows[dow]})`;
+  }
+
+  function calcBulkDates(startStr, endStr, monthlyCount, baseDow) {
     if (!startStr || !endStr || startStr > endStr) return [];
     const cnt = Math.max(1, Math.min(10, parseInt(monthlyCount, 10) || 1));
+    const targetDow = (Number(baseDow) === 2) ? 2 : 1; // 1: 월요일, 2: 화요일
     const [sy, sm] = startStr.split('-').map(Number);
     const [ey, em] = endStr.split('-').map(Number);
     const result = [];
     let y = sy, m = sm;
     let guard = 0;
     while ((y < ey || (y === ey && m <= em)) && guard++ < 36) {
-      const mStartStr = `${y}-${String(m).padStart(2, '0')}-01`;
       const lastDay = new Date(y, m, 0).getDate();
-      const mEndStr = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-      const rStart = startStr > mStartStr ? startStr : mStartStr;
-      const rEnd = endStr < mEndStr ? endStr : mEndStr;
-      const d1 = parseInt(rStart.split('-')[2], 10);
-      const d2 = parseInt(rEnd.split('-')[2], 10);
-      const weekdays = [];
-      const alldays = [];
-      for (let d = d1; d <= d2; d++) {
-        const dt = new Date(y, m - 1, d);
-        const s = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        alldays.push(s);
-        const dow = dt.getDay();
-        if (dow !== 0 && dow !== 6) weekdays.push(s);
-      }
-      const pool = weekdays.length >= cnt ? weekdays : alldays;
-      const take = Math.min(cnt, pool.length);
-      if (take === 1) {
-        result.push(pool[Math.floor((pool.length - 1) / 2)]);
-      } else {
-        const used = new Set();
-        for (let i = 0; i < take; i++) {
-          let idx = Math.round((i * (pool.length - 1)) / (take - 1));
-          while (used.has(idx) && idx < pool.length - 1) idx++;
-          while (used.has(idx) && idx > 0) idx--;
-          used.add(idx);
-          result.push(pool[idx]);
+      // 해당 월의 첫째 주 월요일(1) 또는 화요일(2) 찾기
+      let baseDay = 1;
+      for (let d = 1; d <= 7; d++) {
+        if (new Date(y, m - 1, d).getDay() === targetDow) {
+          baseDay = d;
+          break;
         }
+      }
+      const usedDays = new Set();
+      let targets = [];
+      if (cnt === 1) {
+        targets = [baseDay];
+      } else if (cnt === 2) {
+        // 첫째·셋째 주 같은 요일
+        targets = [baseDay, baseDay + 14];
+      } else if (cnt === 3) {
+        // 첫째 주 기준 약 10일 간격
+        targets = [baseDay, baseDay + 10, baseDay + 20];
+      } else if (cnt === 4) {
+        // 매주 같은 요일
+        targets = [baseDay, baseDay + 7, baseDay + 14, baseDay + 21];
+      } else {
+        const span = Math.max(cnt - 1, lastDay - baseDay);
+        for (let i = 0; i < cnt; i++) {
+          targets.push(baseDay + Math.round((i * span) / (cnt - 1)));
+        }
+      }
+      const monthDays = [];
+      for (const td of targets) {
+        const day = pickUniqueWeekday(usedDays, y, m, td, lastDay);
+        monthDays.push(day);
+      }
+      monthDays.sort((a, b) => a - b);
+      for (const day of monthDays) {
+        const s = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        if (s >= startStr && s <= endStr) result.push(s);
       }
       m++;
       if (m > 12) { m = 1; y++; }
@@ -2075,11 +2130,13 @@ input:focus, select:focus, textarea:focus {
       document.getElementById('bulkEndMonth').value
     );
     const cnt = document.getElementById('bulkMonthlyCount').value;
-    const dates = calcBulkDates(startStr, endStr, cnt);
+    const baseDow = document.getElementById('bulkStartWeekday').value;
+    const dowLabel = Number(baseDow) === 2 ? '화요일' : '월요일';
+    const dates = calcBulkDates(startStr, endStr, cnt, baseDow);
     document.getElementById('bulkDateSummary').textContent = dates.length
-      ? `생성 예정 날짜 (${dates.length}건 · 주말 제외 균등 배분 · 완료 후 통합 PDF 취합)`
+      ? `생성 예정 날짜 (${dates.length}건 · 첫째 주 ${dowLabel} 기준 · 완료 후 통합 PDF 취합)`
       : '시작 월과 종료 월을 올바르게 선택해 주세요';
-    document.getElementById('bulkDatePreview').innerHTML = dates.slice(0, 60).map(d => `<span class="bulk-date-chip">${d}</span>`).join('')
+    document.getElementById('bulkDatePreview').innerHTML = dates.slice(0, 60).map(d => `<span class="bulk-date-chip">${fmtDateWithDow(d)}</span>`).join('')
       + (dates.length > 60 ? `<span class="bulk-date-chip">외 ${dates.length - 60}건</span>` : '');
     saveBtn.textContent = dates.length ? `${dates.length}건 생성 · 통합 PDF 취합` : '기간(월)을 선택해 주세요';
   }
@@ -3358,7 +3415,8 @@ input:focus, select:focus, textarea:focus {
         document.getElementById('bulkEndMonth').value
       );
       const cnt = document.getElementById('bulkMonthlyCount').value;
-      const dates = calcBulkDates(startStr, endStr, cnt);
+      const baseDow = document.getElementById('bulkStartWeekday').value;
+      const dates = calcBulkDates(startStr, endStr, cnt, baseDow);
       if (!dates.length) { toast('생성할 기간(월)을 올바르게 선택해 주세요'); return; }
       const varyNote = document.getElementById('bulkVaryNote').checked;
       const copyMeasures = document.getElementById('bulkMeasureMode').value === 'copy';
@@ -3417,7 +3475,7 @@ input:focus, select:focus, textarea:focus {
   document.querySelectorAll('#writeModeSwitch [data-write-mode]').forEach(btn => {
     btn.addEventListener('click', () => setWriteMode(btn.dataset.writeMode));
   });
-  ['bulkStartMonth', 'bulkEndMonth', 'bulkMonthlyCount'].forEach(id => {
+  ['bulkStartMonth', 'bulkEndMonth', 'bulkMonthlyCount', 'bulkStartWeekday'].forEach(id => {
     document.getElementById(id).addEventListener('change', updateBulkPreview);
   });
 
