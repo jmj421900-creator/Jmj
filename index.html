@@ -762,15 +762,15 @@ input:focus, select:focus, textarea:focus {
       </div>
 
       <div id="bulkOptionsArea" class="bulk-box hidden">
-        <div class="group-title" style="margin-bottom:8px;">기간 · 월 점검 횟수 설정</div>
+        <div class="group-title" style="margin-bottom:8px;">기간 (월 단위) · 월 점검 횟수 설정</div>
         <div class="row-2">
           <div class="field" style="margin-bottom:8px;">
-            <label class="field-label" for="bulkStartDate">시작일</label>
-            <input class="input" style="background:var(--card);" type="date" id="bulkStartDate">
+            <label class="field-label" for="bulkStartMonth">시작 월</label>
+            <input class="input" style="background:var(--card);" type="month" id="bulkStartMonth">
           </div>
           <div class="field" style="margin-bottom:8px;">
-            <label class="field-label" for="bulkEndDate">종료일</label>
-            <input class="input" style="background:var(--card);" type="date" id="bulkEndDate">
+            <label class="field-label" for="bulkEndMonth">종료 월</label>
+            <input class="input" style="background:var(--card);" type="month" id="bulkEndMonth">
           </div>
         </div>
         <div class="row-2">
@@ -1219,6 +1219,30 @@ input:focus, select:focus, textarea:focus {
     <div class="sheet-foot">
       <button class="btn subtle" type="button" data-close="schedSheet" style="flex:1;">취소</button>
       <button class="btn key" type="button" id="saveSchedBtn" style="flex:2;">일정 등록</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bundled Multi-Page A4 PDF Sheet -->
+<div class="overlay" id="bundleSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bundleTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="bundleTitle">통합 취합 결과</h2>
+      <button class="icon-btn" type="button" data-close="bundleSheet" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div id="bundleSummary" style="font-size:13px; color:var(--quiet); margin-bottom:10px; line-height:1.5;"></div>
+      <div id="bundleStatus" style="font-size:13px; font-weight:700; color:var(--accent); margin-bottom:10px;"></div>
+      <a id="bundlePdfBtn" class="btn key full hidden" download="통합_점검기록표.pdf" href="#" style="margin-bottom:12px;">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+        <span id="bundlePdfBtnLabel">한 파일로 통합 A4 PDF 저장</span>
+      </a>
+      <div id="bundlePreviewWrap" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn key full" type="button" data-close="bundleSheet">닫기</button>
     </div>
   </div>
 </div>
@@ -1767,10 +1791,16 @@ input:focus, select:focus, textarea:focus {
               <div class="folder-body">
                 <div class="folder-tools">
                   <span>최신 점검순 ${f.logs.length}건</span>
-                  <a class="btn sm subtle" download="점검이력_${esc(safeFile)}.csv" href="${makeLogsCsvHref(f.logs)}" style="min-height:32px; padding:0 10px; font-size:12px;">
-                    <svg class="glyph" aria-hidden="true" style="width:14px; height:14px;"><use href="#glyph-download"></use></svg>
-                    <span>이 수용가 CSV</span>
-                  </a>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn sm key" type="button" data-action="bundle-folder" data-folder="${esc(f.key)}" style="min-height:32px; padding:0 10px; font-size:12px;">
+                      <svg class="glyph" aria-hidden="true" style="width:14px; height:14px;"><use href="#glyph-download"></use></svg>
+                      <span>통합 PDF</span>
+                    </button>
+                    <a class="btn sm subtle" download="점검이력_${esc(safeFile)}.csv" href="${makeLogsCsvHref(f.logs)}" style="min-height:32px; padding:0 10px; font-size:12px;">
+                      <svg class="glyph" aria-hidden="true" style="width:14px; height:14px;"><use href="#glyph-download"></use></svg>
+                      <span>CSV</span>
+                    </a>
+                  </div>
                 </div>
                 ${f.logs.map(renderLogItem).join('')}
               </div>` : ''}
@@ -2019,6 +2049,16 @@ input:focus, select:focus, textarea:focus {
     updateBulkPreview();
   }
 
+  function monthRangeToDates(startMonth, endMonth) {
+    if (!startMonth || !endMonth || startMonth > endMonth) return { startStr: '', endStr: '' };
+    const [ey, em] = endMonth.split('-').map(Number);
+    const lastDay = new Date(ey, em, 0).getDate();
+    return {
+      startStr: `${startMonth}-01`,
+      endStr: `${endMonth}-${String(lastDay).padStart(2, '0')}`
+    };
+  }
+
   function updateBulkPreview() {
     const editId = document.getElementById('inspEditId').value;
     const saveBtn = document.getElementById('saveInspBtn');
@@ -2030,16 +2070,18 @@ input:focus, select:focus, textarea:focus {
       saveBtn.textContent = '점검 완료 · 저장';
       return;
     }
-    const startStr = document.getElementById('bulkStartDate').value;
-    const endStr = document.getElementById('bulkEndDate').value;
+    const { startStr, endStr } = monthRangeToDates(
+      document.getElementById('bulkStartMonth').value,
+      document.getElementById('bulkEndMonth').value
+    );
     const cnt = document.getElementById('bulkMonthlyCount').value;
     const dates = calcBulkDates(startStr, endStr, cnt);
     document.getElementById('bulkDateSummary').textContent = dates.length
-      ? `생성 예정 날짜 (${dates.length}건 · 주말 제외 균등 배분)`
-      : '시작일과 종료일을 올바르게 입력해 주세요';
+      ? `생성 예정 날짜 (${dates.length}건 · 주말 제외 균등 배분 · 완료 후 통합 PDF 취합)`
+      : '시작 월과 종료 월을 올바르게 선택해 주세요';
     document.getElementById('bulkDatePreview').innerHTML = dates.slice(0, 60).map(d => `<span class="bulk-date-chip">${d}</span>`).join('')
       + (dates.length > 60 ? `<span class="bulk-date-chip">외 ${dates.length - 60}건</span>` : '');
-    saveBtn.textContent = dates.length ? `${dates.length}건 초안 일괄 생성` : '기간을 선택해 주세요';
+    saveBtn.textContent = dates.length ? `${dates.length}건 생성 · 통합 PDF 취합` : '기간(월)을 선택해 주세요';
   }
 
   function openInspectSheet(opts = {}) {
@@ -2059,11 +2101,11 @@ input:focus, select:focus, textarea:focus {
     document.getElementById('inspType').value = editLog ? (editLog.type || '일상점검') : (opts.type || '일상점검');
     document.getElementById('inspWorker').value = editLog ? (editLog.worker || '조무중') : (cs.worker || localStorage.getItem('last_worker') || '조무중');
 
-    // 기본 기간: 현재 날짜가 속한 달의 1일 ~ 말일
+    // 기본 기간: 현재 날짜가 속한 월
     const [by, bm] = baseDate.split('-').map(Number);
-    const lastD = new Date(by, bm, 0).getDate();
-    document.getElementById('bulkStartDate').value = `${by}-${String(bm).padStart(2, '0')}-01`;
-    document.getElementById('bulkEndDate').value = `${by}-${String(bm).padStart(2, '0')}-${String(lastD).padStart(2, '0')}`;
+    const ym = `${by}-${String(bm).padStart(2, '0')}`;
+    document.getElementById('bulkStartMonth').value = ym;
+    document.getElementById('bulkEndMonth').value = ym;
     document.getElementById('bulkMonthlyCount').value = String(site.cycle || '1');
 
     if (editLog) {
@@ -2877,6 +2919,120 @@ input:focus, select:focus, textarea:focus {
     });
   }
 
+  // Convert multiple high-res PNG DataURLs into a single multi-page A4 PDF Blob (pure JS, offline-ready)
+  function pngDataUrlsToMultiPageA4PdfBlob(pngDataUrls) {
+    return new Promise((resolve, reject) => {
+      if (!pngDataUrls || !pngDataUrls.length) { reject(new Error('no pages')); return; }
+      const loadImg = url => new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = rej;
+        img.src = url;
+      });
+      Promise.all(pngDataUrls.map(loadImg)).then(imgs => {
+        try {
+          const pageW = 595.28;
+          const pageH = 841.89;
+          const enc = s => new TextEncoder().encode(s);
+          const parts = [];
+          const offsets = [0];
+          let pos = 0;
+          const push = u8 => { parts.push(u8); pos += u8.length; };
+          const obj = (num, contentArr) => {
+            offsets[num] = pos;
+            push(enc(`${num} 0 obj\n`));
+            contentArr.forEach(item => push(typeof item === 'string' ? enc(item) : item));
+            push(enc('\nendobj\n'));
+          };
+
+          const pageObjNums = [];
+          const entries = [];
+          let nextNum = 3;
+          imgs.forEach(img => {
+            const w = img.naturalWidth || 2480;
+            const h = img.naturalHeight || 3508;
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const jpgDataUrl = cv.toDataURL('image/jpeg', 0.9);
+            const b64 = jpgDataUrl.split(',')[1];
+            const binStr = atob(b64);
+            const imgBytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+            const pNum = nextNum++;
+            const iNum = nextNum++;
+            const cNum = nextNum++;
+            pageObjNums.push(pNum);
+            entries.push({ pNum, iNum, cNum, w, h, imgBytes });
+          });
+
+          const totalObjs = nextNum - 1;
+          push(enc('%PDF-1.4\n'));
+          push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+          obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+          obj(2, [`<< /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>`]);
+          entries.forEach(({ pNum, iNum, cNum, w, h, imgBytes }) => {
+            obj(pNum, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 ${iNum} 0 R >> >> /Contents ${cNum} 0 R >>`]);
+            obj(iNum, [`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`, imgBytes, '\nendstream']);
+            const stream = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`;
+            obj(cNum, [`<< /Length ${stream.length} >>\nstream\n${stream}endstream`]);
+          });
+
+          const xrefStart = pos;
+          push(enc(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`));
+          for (let i = 1; i <= totalObjs; i++) {
+            push(enc(String(offsets[i]).padStart(10, '0') + ' 00000 n \n'));
+          }
+          push(enc(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`));
+          resolve(new Blob(parts, { type: 'application/pdf' }));
+        } catch (err) { reject(err); }
+      }).catch(reject);
+    });
+  }
+
+  let currentBundlePdfUrl = null;
+  async function openBundleSheet(logs, titleLabel) {
+    if (!logs || !logs.length) { toast('취합할 점검 기록이 없어요'); return; }
+    const sorted = [...logs].sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+    const safeTitle = (titleLabel || '점검기록표').replace(/[\\/:*?"<>|]/g, '_');
+    document.getElementById('bundleTitle').textContent = titleLabel ? `${titleLabel} · 통합 취합` : '통합 취합 결과';
+    document.getElementById('bundleSummary').textContent = `총 ${sorted.length}건 (${sorted[0].date} ~ ${sorted[sorted.length - 1].date})을 한 파일(A4 ${sorted.length}페이지)로 묶는 중이에요.`;
+    document.getElementById('bundleStatus').textContent = `0 / ${sorted.length} 페이지 생성 중...`;
+    const pdfBtn = document.getElementById('bundlePdfBtn');
+    pdfBtn.classList.add('hidden');
+    pdfBtn.download = `${safeTitle}_${sorted[0].date}_${sorted[sorted.length - 1].date}_통합.pdf`;
+    document.getElementById('bundlePdfBtnLabel').textContent = `한 파일로 통합 A4 PDF 저장 (${sorted.length}페이지)`;
+    const wrap = document.getElementById('bundlePreviewWrap');
+    wrap.innerHTML = '';
+    if (currentBundlePdfUrl) { try { URL.revokeObjectURL(currentBundlePdfUrl); } catch {} currentBundlePdfUrl = null; }
+    openSheet('bundleSheet');
+
+    const pngUrls = [];
+    for (let i = 0; i < sorted.length; i++) {
+      document.getElementById('bundleStatus').textContent = `${i + 1} / ${sorted.length} 페이지 생성 중 (${sorted[i].date})...`;
+      const url = await renderReportPng(sorted[i]);
+      pngUrls.push(url);
+      const card = document.createElement('div');
+      card.style.cssText = 'border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#fff;';
+      card.innerHTML = `<div style="padding:6px 10px; font-size:12px; font-weight:700; background:var(--surface); border-bottom:1px solid var(--border); display:flex; justify-content:space-between;"><span>${i + 1}페이지 · ${esc(sorted[i].date)}</span><span style="color:var(--quiet);">${sorted[i].isDraft ? '초안 · 실측확인' : '확정'}</span></div><img src="${url}" alt="${esc(sorted[i].date)} 점검기록표" style="width:100%; height:auto; display:block;">`;
+      wrap.appendChild(card);
+    }
+
+    try {
+      document.getElementById('bundleStatus').textContent = `통합 PDF 파일 묶는 중 (${sorted.length}페이지)...`;
+      const blob = await pngDataUrlsToMultiPageA4PdfBlob(pngUrls);
+      currentBundlePdfUrl = URL.createObjectURL(blob);
+      pdfBtn.href = currentBundlePdfUrl;
+      pdfBtn.classList.remove('hidden');
+      document.getElementById('bundleStatus').textContent = `완료! 아래 버튼으로 ${sorted.length}페이지 통합 PDF를 저장하세요.`;
+    } catch {
+      document.getElementById('bundleStatus').textContent = '미리보기는 완료됐지만 PDF 묶기에 실패했어요.';
+    }
+  }
+
   // Convert high-res PNG DataURL into a single-page A4 PDF Blob (pure JS, offline-ready)
   function pngDataUrlToA4PdfBlob(pngDataUrl) {
     return new Promise((resolve, reject) => {
@@ -3197,14 +3353,17 @@ input:focus, select:focus, textarea:focus {
     }
 
     if (state.writeMode === 'bulk') {
-      const startStr = document.getElementById('bulkStartDate').value;
-      const endStr = document.getElementById('bulkEndDate').value;
+      const { startStr, endStr } = monthRangeToDates(
+        document.getElementById('bulkStartMonth').value,
+        document.getElementById('bulkEndMonth').value
+      );
       const cnt = document.getElementById('bulkMonthlyCount').value;
       const dates = calcBulkDates(startStr, endStr, cnt);
-      if (!dates.length) { toast('생성할 기간을 올바르게 입력해 주세요'); return; }
+      if (!dates.length) { toast('생성할 기간(월)을 올바르게 선택해 주세요'); return; }
       const varyNote = document.getElementById('bulkVaryNote').checked;
       const copyMeasures = document.getElementById('bulkMeasureMode').value === 'copy';
       const usedNotes = new Set();
+      const createdLogs = [];
       dates.forEach((d, idx) => {
         let noteText = baseLog.note;
         if (varyNote) {
@@ -3231,10 +3390,12 @@ input:focus, select:focus, textarea:focus {
           createdAt: Date.now() + idx
         };
         saveLog(entry);
+        createdLogs.push(entry);
       });
       closeSheet('inspectSheet');
       switchTab('logs');
-      toast(`${dates.length}건 초안 생성 완료! 현장에서 열어 실측값을 입력해 주세요`);
+      toast(`${dates.length}건 초안 생성 완료! 통합 PDF로 취합합니다`);
+      openBundleSheet(createdLogs, site.name);
       return;
     }
 
@@ -3256,7 +3417,7 @@ input:focus, select:focus, textarea:focus {
   document.querySelectorAll('#writeModeSwitch [data-write-mode]').forEach(btn => {
     btn.addEventListener('click', () => setWriteMode(btn.dataset.writeMode));
   });
-  ['bulkStartDate', 'bulkEndDate', 'bulkMonthlyCount'].forEach(id => {
+  ['bulkStartMonth', 'bulkEndMonth', 'bulkMonthlyCount'].forEach(id => {
     document.getElementById(id).addEventListener('change', updateBulkPreview);
   });
 
@@ -3433,6 +3594,15 @@ input:focus, select:focus, textarea:focus {
       const s = siteById(act.dataset.id); if (s) openSiteSheet(s);
     } else if (action === 'del-sched') {
       deleteSchedule(act.dataset.id); renderAll(); toast('일정이 삭제되었어요');
+    } else if (action === 'bundle-folder') {
+      const key = act.dataset.folder;
+      const matched = getLogs().filter(l => {
+        const name = (l.siteName || '수용가 미지정').trim() || '수용가 미지정';
+        const lKey = l.siteId ? `id:${l.siteId}` : `name:${name}`;
+        return lKey === key;
+      });
+      const label = matched.length ? (matched[0].siteName || '수용가') : '점검기록표';
+      openBundleSheet(matched, label);
     } else if (action === 'toggle-log-folder') {
       const key = act.dataset.folder;
       state.openLogFolders[key] = !state.openLogFolders[key];
